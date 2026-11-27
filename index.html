@@ -1,153 +1,899 @@
-<!-- SNP v4 — Native Snipcart integration per Jim's recommendation -->
+<!-- SNP v5.2.1 (Gate) — v5.2 plus the SEO tags v4 carried (og:image, Twitter Card, canonical, Search Console verification), so the live site loses nothing. From v5.2 (Gate) — from v5.1: Lone Wolf + Moon Call HELD OUT (no Printful products yet — both blocked on source quality, see NOTE-v5-2-nowolves.md). The Hold mockup URLs filled from Printful API. Four designs, all with live Printful products + real previews. Structure unchanged from v5.1. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <base href="/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sketch N Print | Hand-Drawn All-Over Print Art Wear</title>
+    <title>Sketch N Print — Wear the Art | All-Over Print Apparel</title>
     <meta name="description" content="Original hand-drawn graphite and colored pencil artwork printed all-over premium apparel. Cut-and-sew construction — design wraps the entire garment. By Christopher.">
-    <meta property="og:title" content="Sketch N Print | Hand-Drawn All-Over Print Art Wear">
-    <meta property="og:description" content="All-over print apparel featuring original hand-drawn artwork. Not a chest print — the entire garment. No AI. Every order supports rescue dogs.">
+    <meta property="og:title" content="Sketch N Print — Wear the Art">
+    <meta property="og:description" content="All-over print apparel featuring original hand-drawn artwork. Not a chest print — the entire garment.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blueskytechnician.github.io/snp-server">
     <meta property="og:image" content="https://files.cdn.printful.com/files/ab3/ab31eafc4e27a0d93eaf1f40d8b98b9c_preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="Sketch N Print">
-
-    <!-- Twitter/X Card — large image for maximum impact -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Sketch N Print | Hand-Drawn All-Over Print Art Wear">
-    <meta name="twitter:description" content="All-over print apparel featuring original hand-drawn artwork. No AI. Every order supports rescue dogs.">
+    <meta name="twitter:title" content="Sketch N Print — Wear the Art">
+    <meta name="twitter:description" content="All-over print apparel featuring original hand-drawn artwork. Not a chest print — the entire garment.">
     <meta name="twitter:image" content="https://files.cdn.printful.com/files/ab3/ab31eafc4e27a0d93eaf1f40d8b98b9c_preview.png">
-
-    <!-- Canonical URL — prevents duplicate content issues -->
     <link rel="canonical" href="https://blueskytechnician.github.io/snp-server/">
-
-    <!-- SEO: Keywords for search indexing -->
-    <meta name="keywords" content="all-over print, hand-drawn art, graphite art, colored pencil, art hoodie, art tee, cut and sew, print on demand, rescue dog art, no AI, Proverbs 12:10">
-
-    <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="a8915590bd5d2205">
-
-    <!-- Preconnects for performance -->
-    <link rel="preconnect" href="https://app.snipcart.com">
-    <link rel="preconnect" href="https://cdn.snipcart.com">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 
-    <!-- Snipcart: Modern lazy loader (loads on user interaction for performance) -->
-    <script>
-    window.SnipcartSettings = {
-        publicApiKey: 'MDA1MmYzMmQtZjlmNi00NTE0LWI1NjYtYTk2OGIyZDhjOTkwNjM5MjY3NTk2NTgxOTk1NzY5',
-        loadStrategy: 'on-user-interaction',
-        modalStyle: 'side',
-        currency: 'USD'
-    };
-
-    (()=>{var c,d;(d=(c=window.SnipcartSettings).version)!=null||(c.version="3.0");var s,S;(S=(s=window.SnipcartSettings).timeoutDuration)!=null||(s.timeoutDuration=2750);var l,p;(p=(l=window.SnipcartSettings).domain)!=null||(l.domain="cdn.snipcart.com");var w,u;(u=(w=window.SnipcartSettings).protocol)!=null||(w.protocol="https");var f=window.SnipcartSettings.version.includes("v3.0.0-ci")||window.SnipcartSettings.version!="3.0"&&window.SnipcartSettings.version.localeCompare("3.4.0",void 0,{numeric:!0,sensitivity:"base"})===-1,m=["focus","mouseover","touchmove","scroll","keydown"];window.LoadSnipcart=o;document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r):r();function r(){window.SnipcartSettings.loadStrategy?window.SnipcartSettings.loadStrategy==="on-user-interaction"&&(m.forEach(t=>document.addEventListener(t,o)),setTimeout(o,window.SnipcartSettings.timeoutDuration)):o()}var a=!1;function o(){if(a)return;a=!0;let t=document.getElementsByTagName("head")[0],e=document.querySelector("#snipcart"),i=document.querySelector(`script[src^="${window.SnipcartSettings.protocol}://${window.SnipcartSettings.domain}"][src$="snipcart.js"]`),n=document.querySelector(`link[href^="${window.SnipcartSettings.protocol}://${window.SnipcartSettings.domain}"][href$="snipcart.css"]`);e||(e=document.createElement("div"),e.id="snipcart",e.setAttribute("hidden","true"),document.body.appendChild(e)),v(e),i||(i=document.createElement("script"),i.src=`${window.SnipcartSettings.protocol}://${window.SnipcartSettings.domain}/themes/v${window.SnipcartSettings.version}/default/snipcart.js`,i.async=!0,t.appendChild(i)),n||(n=document.createElement("link"),n.rel="stylesheet",n.type="text/css",n.href=`${window.SnipcartSettings.protocol}://${window.SnipcartSettings.domain}/themes/v${window.SnipcartSettings.version}/default/snipcart.css`,t.prepend(n)),m.forEach(g=>document.removeEventListener(g,o))}function v(t){!f||(t.dataset.apiKey=window.SnipcartSettings.publicApiKey,window.SnipcartSettings.addProductBehavior&&(t.dataset.configAddProductBehavior=window.SnipcartSettings.addProductBehavior),window.SnipcartSettings.modalStyle&&(t.dataset.configModalStyle=window.SnipcartSettings.modalStyle),window.SnipcartSettings.currency&&(t.dataset.currency=window.SnipcartSettings.currency),window.SnipcartSettings.templatesUrl&&(t.dataset.templatesUrl=window.SnipcartSettings.templatesUrl))}})();
-    </script>
-
-    <!-- Site CSS -->
-    <link rel="stylesheet" href="styles.css">
-
-    <!-- Favicon -->
-    <link rel="icon" href="favicon.ico">
-
-    <!-- JSON-LD Structured Data: Organization -->
+    <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "Sketch N Print",
       "url": "https://blueskytechnician.github.io/snp-server",
-      "logo": "https://files.cdn.printful.com/files/ab3/ab31eafc4e27a0d93eaf1f40d8b98b9c_preview.png",
-      "description": "Original hand-drawn graphite and colored pencil artwork printed all-over premium apparel. No AI. Every order supports rescue dogs.",
+      "description": "Original hand-drawn artwork printed all-over premium apparel.",
       "founder": {
         "@type": "Person",
         "name": "Christopher Unrien"
-      },
-      "sameAs": []
-    }
-    </script>
-
-    <!-- JSON-LD Structured Data: Product (for Google rich results / shopping) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      "name": "Shadow Sentinel — All-Over Print Hoodie",
-      "image": "https://files.cdn.printful.com/files/ab3/ab31eafc4e27a0d93eaf1f40d8b98b9c_preview.png",
-      "description": "Hand-drawn graphite all-over print hoodie. Cut-and-sew construction — design wraps the entire garment. No AI. Original art by Christopher.",
-      "brand": {
-        "@type": "Brand",
-        "name": "Sketch N Print"
-      },
-      "offers": {
-        "@type": "Offer",
-        "url": "https://blueskytechnician.github.io/snp-server/",
-        "priceCurrency": "USD",
-        "price": "59.99",
-        "availability": "https://schema.org/InStock"
       }
     }
     </script>
+
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #0a0a0a;
+            --card: #0d0d0d;
+            --border: #1e1e1e;
+            --border-hover: #333;
+            --accent: #4169E1;
+            --accent-dim: rgba(65,105,225,0.15);
+            --accent-glow: rgba(65,105,225,0.4);
+            --gold: #c9a84c;
+            --gold-dim: rgba(201,168,76,0.12);
+            --text: #d4d4d4;
+            --text-bright: #f0f0f0;
+            --muted: #666;
+            --success: #22c55e;
+            --light-bg: #ffffff;
+            --light-surface: #fff;
+            --light-card: #fff;
+            --light-border: #e0ddd8;
+            --light-accent: #4169E1;
+            --light-accent-dim: rgba(65,105,225,0.1);
+            --light-text: #2d2a26;
+            --light-muted: #8a8580;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            background: #ffffff !important;
+            color: var(--light-text);
+        }
+
+        /* ════════════════════════════════════════════════
+           AOP INFO BANNER
+           ════════════════════════════════════════════════ */
+        .aop-banner {
+            background: linear-gradient(135deg, var(--accent-dim), var(--gold-dim));
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin: 0 auto 1.5rem;
+            max-width: 1100px;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .light-mode .aop-banner {
+            background: linear-gradient(135deg, var(--light-accent-dim), var(--gold-dim));
+            border-color: var(--light-accent);
+        }
+        .aop-banner .aop-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .aop-banner .aop-text {
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: var(--text);
+        }
+        .light-mode .aop-banner .aop-text { color: var(--light-text); }
+        .aop-banner .aop-text strong {
+            color: var(--accent);
+        }
+        .light-mode .aop-banner .aop-text strong { color: var(--light-accent); }
+
+        /* ════════════════════════════════════════════════
+           HEADER / NAV
+           ════════════════════════════════════════════════ */
+        .header {
+            position: sticky;
+            top: 0;
+            background: rgba(7,7,7,0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 90;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .light-mode .header {
+            background: rgba(248,246,243,0.95);
+            border-bottom-color: var(--light-border);
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 4px;
+            color: var(--text-bright);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .light-mode .logo { color: var(--light-text); }
+
+        .logo .logo-icon {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+
+        .light-mode .nav-links a { color: var(--light-muted); }
+        .nav-links a:hover { color: var(--text-bright); }
+        .light-mode .nav-links a:hover { color: var(--light-text); }
+
+        .cart-btn {
+            cursor: pointer;
+            position: relative;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .light-mode .cart-btn {
+            border-color: var(--light-border);
+            color: var(--light-text);
+        }
+
+        .cart-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .cart-count {
+            background: var(--accent);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 800;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ════════════════════════════════════════════════
+           HERO
+           ════════════════════════════════════════════════ */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            padding: 4rem 2rem;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 30%, var(--accent-dim) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            letter-spacing: 8px;
+            color: var(--text-bright);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .light-mode .hero h1 { color: var(--light-text); }
+
+        .light-mode .hero::before {
+            background: radial-gradient(ellipse at 50% 30%, rgba(65,105,225,0.08) 0%, transparent 60%);
+        }
+
+        .hero .tagline {
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            font-weight: 300;
+            color: var(--muted);
+            max-width: 560px;
+            margin: 0 auto 2rem;
+        }
+
+        .light-mode .hero .tagline { color: var(--light-muted); }
+
+        .hero .cta-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary:hover {
+            background: #2e5bc4;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .light-mode .btn-primary { background: var(--light-accent); }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .light-mode .btn-secondary {
+            color: var(--light-text);
+            border-color: var(--light-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* ════════════════════════════════════════════════
+           SECTION DIVIDER
+           ════════════════════════════════════════════════ */
+        .section-divider {
+            padding: 3rem 2rem 1rem;
+            text-align: center;
+        }
+
+        .section-divider h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.4rem;
+            letter-spacing: 6px;
+            color: var(--text-bright);
+        }
+
+        .light-mode .section-divider h2 { color: var(--light-text); }
+
+        .section-divider .sub {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 0.25rem;
+        }
+
+        .light-mode .section-divider .sub { color: var(--light-muted); }
+
+        .ao-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: var(--accent);
+            color: #fff;
+            margin-top: 0.5rem;
+        }
+
+        /* ════════════════════════════════════════════════
+           PRODUCT CARDS
+           ════════════════════════════════════════════════ */
+        .products {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+        }
+
+        .light-mode .card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .light-mode .card:hover {
+            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+        }
+
+        .card-image {
+            height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        .light-mode .card-image {
+            background: #f0ede8;
+        }
+
+        .card-image .mockup-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease, transform 0.4s;
+        }
+
+        .card:hover .mockup-img {
+            transform: scale(1.04);
+        }
+
+        .card-image .product-icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .badge-dark { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+        .badge-light { background: var(--gold-dim); color: var(--gold); border: 1px solid var(--gold); }
+        .badge-ao { background: var(--accent); color: #fff; }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-body h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 2px;
+        }
+
+        .light-mode .card-body h3 { color: var(--light-text); }
+
+        .card-body .subtitle {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .light-mode .card-body .subtitle { color: var(--light-muted); }
+
+        .card-body .desc {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .light-mode .card-body .desc { color: var(--light-muted); }
+
+        .card-body .price {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--text-bright);
+            margin-bottom: 12px;
+        }
+
+        .light-mode .card-body .price { color: var(--light-text); }
+
+        .options {
+            margin-bottom: 10px;
+        }
+
+        .options label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .light-mode .options label { color: var(--light-muted); }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .color-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0;
+            font: inherit;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .color-swatch.active,
+        .color-swatch:hover {
+            border-color: var(--accent);
+            transform: scale(1.2);
+        }
+
+        .color-name {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .size-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .size-chip {
+            padding: 4px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+            background: transparent;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .light-mode .size-chip {
+            border-color: var(--light-border);
+            color: var(--light-text);
+        }
+
+        .size-chip.active,
+        .size-chip:hover {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .light-mode .size-chip.active,
+        .light-mode .size-chip:hover {
+            border-color: var(--light-accent);
+            background: var(--light-accent-dim);
+            color: var(--light-accent);
+        }
+
+        .atc {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .atc:hover {
+            background: #2e5bc4;
+            transform: translateY(-1px);
+        }
+
+        .light-mode .atc { background: var(--light-accent); }
+
+        .atc-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .atc-row .atc { flex: 1 1 60%; width: auto; margin-top: 0; }
+
+        .buy-now {
+            flex: 0 0 38%;
+            padding: 12px 10px;
+            background: transparent;
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .buy-now:hover { background: var(--accent-dim); transform: translateY(-1px); }
+        .light-mode .buy-now { color: var(--light-accent); border-color: var(--light-accent); }
+
+        .selection-note {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--accent);
+            padding: 6px 0 0;
+            letter-spacing: 0.3px;
+        }
+        .light-mode .selection-note { color: var(--light-accent); }
+
+        /* ════════════════════════════════════════════════
+           MOCKUP DISCLAIMER
+           ════════════════════════════════════════════════ */
+        .mockup-note {
+            font-size: 0.7rem;
+            color: var(--muted);
+            font-style: italic;
+            padding: 4px 0;
+            line-height: 1.4;
+        }
+        .light-mode .mockup-note { color: var(--light-muted); }
+
+        /* ════════════════════════════════════════════════
+           QUALITY / ABOUT
+           ════════════════════════════════════════════════ */
+        .about {
+            padding: 4rem 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .about h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 4px;
+            color: var(--text-bright);
+            margin-bottom: 1rem;
+        }
+
+        .light-mode .about h2 { color: var(--light-text); }
+
+        .about p {
+            font-size: 0.95rem;
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .light-mode .about p { color: var(--light-muted); }
+
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .quality-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .light-mode .quality-item {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .quality-item .icon {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+
+        .quality-item h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 4px;
+        }
+
+        .light-mode .quality-item h4 { color: var(--light-text); }
+
+        .quality-item p {
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .light-mode .quality-item p { color: var(--light-muted); }
+
+        /* ════════════════════════════════════════════════
+           LEGAL PAGES
+           ════════════════════════════════════════════════ */
+        .legal-page {
+            display: none;
+            padding: 4rem 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .legal-page.active { display: block; }
+
+        .legal-page h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.4rem;
+            letter-spacing: 4px;
+            color: var(--text-bright);
+            margin-bottom: 1.5rem;
+        }
+
+        .light-mode .legal-page h1 { color: var(--light-text); }
+
+        .legal-page h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .light-mode .legal-page h2 { color: var(--light-accent); }
+
+        .legal-page p, .legal-page li {
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .light-mode .legal-page p, .light-mode .legal-page li { color: var(--light-muted); }
+
+        .legal-page ul { padding-left: 1.5rem; }
+
+        /* ════════════════════════════════════════════════
+           FOOTER
+           ════════════════════════════════════════════════ */
+        .footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .light-mode .footer { border-top-color: var(--light-border); }
+
+        .footer p { font-size: 0.75rem; color: var(--muted); }
+        .light-mode .footer p { color: var(--light-muted); }
+
+        .footer .verse {
+            font-style: italic;
+            margin-top: 0.5rem;
+            color: var(--gold);
+            opacity: 0.7;
+        }
+
+        /* ════════════════════════════════════════════════
+           TOAST
+           ════════════════════════════════════════════════ */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 999;
+            transition: transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* ════════════════════════════════════════════════
+           UTILITIES
+           ════════════════════════════════════════════════ */
+        .hidden { display: none !important; }
+        .fade-up { opacity: 0; transform: translateY(20px); }
+
+        @media (max-width: 600px) {
+            .product-grid { grid-template-columns: 1fr; }
+            .card-image { height: 280px; }
+            .aop-banner { margin: 0 1rem 1.5rem; }
+        }
+    </style>
 </head>
 <body>
-    <!-- Snipcart Hidden Container: sidecart config via data attribute -->
-    <div id="snipcart" data-api-key="MDA1MmYzMmQtZjlmNi00NTE0LWI1NjYtYTk2OGIyZDhjOTkwNjM5MjY3NTk2NTgxOTk1NzY5" data-config-modal-style="side" data-currency="USD" hidden></div>
+    <!-- Snipcart -->
+    <script async src="https://cdn.snipcart.com/themes/v3.4.1/default/snipcart.js"></script>
+    <div id="snipcart" data-config-modal-style="side" data-api-key="ZGIzZmIyYjYtOWE3ZC00OWIzLWI3YTMtMTcxNTIyOTNjY2MzNjM5MjY3NTk2NTgxOTk1NzY5" data-currency="USD"></div>
 
     <!-- Snipcart Order Validation: Hidden product definitions -->
     <!-- Snipcart crawls this page to validate cart items at checkout -->
     <div id="snipcart-definitions" style="display:none">
         <!-- Shadow Sentinel Tee -->
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (XS/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (S/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-M-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (M/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (L/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-M-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Tee (2XL/White)"></button>
         <!-- Shadow Sentinel Hoodie -->
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (XS/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (S/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (M/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (L/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (2XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (3XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-shadow-sentinel-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Shadow Sentinel — All-Over Print Hoodie (3XL/White)"></button>
         <!-- Eternal Embrace Tee -->
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (XS/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (S/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-M-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (M/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (L/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-M-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (2XL/White)"></button>
         <!-- Eternal Embrace Hoodie -->
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (XS/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (S/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (M/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (L/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (2XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (3XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (3XL/White)"></button>
         <!-- Celestial Fairy Tee -->
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (XS/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (S/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-M-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (M/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (L/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-M-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (2XL/White)"></button>
         <!-- Celestial Fairy Hoodie -->
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (XS/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (S/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (M/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (L/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (2XL/White)"></button>
-        <button class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (3XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Hoodie (3XL/White)"></button>
+        <!-- The Hold -->
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Tee (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Tee (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-tee-M-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Tee (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Tee (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Tee (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Tee (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Hoodie (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Hoodie (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Hoodie (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Hoodie (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Hoodie (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Hoodie (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-the-hold-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="The Hold — All-Over Print Hoodie (3XL/White)"></button>
     </div>
 
     <!-- Toast -->
@@ -166,7 +912,7 @@
                 <li><a href="#about" onclick="scrollToSection('about'); return false;">About</a></li>
             </ul>
         </nav>
-        <button class="cart-btn snipcart-checkout">
+        <button class="cart-btn" type="button" onclick="openCart()">
             🛒 <span class="cart-count snipcart-items-count">0</span>
         </button>
     </header>
@@ -267,7 +1013,7 @@
     <!-- Legal Pages -->
     <div id="page-privacy" class="legal-page">
         <h1>PRIVACY POLICY</h1>
-        <p>Last updated: October 2026</p>
+        <p>Last updated: November 2026</p>
         <h2>Information We Collect</h2>
         <p>When you place an order, we collect your name, email, shipping address, and payment information. Payment is processed securely through Stripe; we never store your full card number.</p>
         <h2>How We Use Your Information</h2>
@@ -279,7 +1025,7 @@
     </div>
     <div id="page-terms" class="legal-page">
         <h1>TERMS OF SERVICE</h1>
-        <p>Last updated: October 2026</p>
+        <p>Last updated: November 2026</p>
         <h2>Orders &amp; Fulfillment</h2>
         <p>All items are print-on-demand, fulfilled by Printful. Production typically takes 2–7 business days before shipping.</p>
         <h2>Returns &amp; Exchanges</h2>
@@ -291,7 +1037,7 @@
     </div>
     <div id="page-refunds" class="legal-page">
         <h1>REFUND POLICY</h1>
-        <p>Last updated: October 2026</p>
+        <p>Last updated: November 2026</p>
         <h2>Defective Items</h2>
         <p>If your item arrives damaged, has printing defects, or is the wrong product, contact us within 14 days. We'll send a replacement at no cost.</p>
         <h2>Size Issues</h2>
@@ -336,6 +1082,12 @@
         },
         'celestial-fairy-hoodie': {
             'White': 'https://files.cdn.printful.com/files/531/531eeafcd49f2d8a5c7ca46f1713e95a_preview.png'
+        },
+        'the-hold-tee': {
+            'White': 'https://files.cdn.printful.com/files/f6d/f6d3c70f083b79157bd41a90ea43cdd1_preview.png'   // Printful tee 488962853
+        },
+        'the-hold-hoodie': {
+            'White': 'https://files.cdn.printful.com/files/a0a/a0af7b0a95457099256e66f93bb89236_preview.png'   // Printful hoodie 488962858
         }
     };
 
@@ -394,6 +1146,32 @@
             sizes: ['XS','S','M','L','XL','2XL','3XL'],
             prices: { XS:59.99, S:59.99, M:59.99, L:59.99, XL:59.99, '2XL':62.99, '3XL':64.99 },
             description: 'Two women locked in an intimate gaze. Cut-and-sew all-over recycled hoodie — design covers front, back, sleeves, hood, and pocket area.'
+        },
+        'snp-ao-the-hold-tee': {
+            name: 'The Hold — All-Over Print Tee',
+            subtitle: 'Cut-Sew All-Over Print Tee · White Base',
+            mockupKey: 'the-hold-tee',
+            badge: 'ALL-OVER',
+            badgeClass: 'badge-ao',
+            colors: [
+                { name: 'White', hex: '#f0f0f0' }
+            ],
+            sizes: ['XS','S','M','L','XL','2XL'],
+            prices: { XS:39.99, S:39.99, M:39.99, L:39.99, XL:39.99, '2XL':42.99 },
+            description: 'A lighter take on the same two figures as Eternal Embrace — a gentler hold. Cut-and-sew all-over print — the design wraps the entire garment.'
+        },
+        'snp-ao-the-hold-hoodie': {
+            name: 'The Hold — All-Over Print Hoodie',
+            subtitle: 'Recycled All-Over Print Hoodie · White Base',
+            mockupKey: 'the-hold-hoodie',
+            badge: 'ALL-OVER',
+            badgeClass: 'badge-ao',
+            colors: [
+                { name: 'White', hex: '#f0f0f0' }
+            ],
+            sizes: ['XS','S','M','L','XL','2XL','3XL'],
+            prices: { XS:59.99, S:59.99, M:59.99, L:59.99, XL:59.99, '2XL':62.99, '3XL':64.99 },
+            description: 'A lighter take on the same two figures as Eternal Embrace — a gentler hold. Cut-and-sew all-over recycled hoodie — design covers front, back, sleeves, hood, and pocket area.'
         }
     };
 
@@ -426,16 +1204,7 @@
         }
     };
 
-    // Merge for lookups
-    const ALL_PRODUCTS = { ...DARK_PRODUCTS, ...LIGHT_PRODUCTS };
-
-    // ─── RENDER PRODUCTS (Native Snipcart buttons) ───────────
-    // Each Add-to-Cart button uses class="snipcart-add-item" with
-    // data-item-* attributes. Snipcart's JS auto-discovers these
-    // and wires up click handlers — no custom addToCart() needed.
-    // When user selects a different size, selectSize() updates
-    // the button's data-item-* attributes dynamically.
-    // ────────────────────────────────────────────────────────
+    // ─── RENDER PRODUCTS ──────────────────────────────────────
     function renderProducts(productData, gridId, isLight) {
         const grid = document.getElementById(gridId);
         const keys = Object.keys(productData);
@@ -450,22 +1219,16 @@
             const mockupUrls = MOCKUP_MAP[p.mockupKey] || {};
             const firstColor = p.colors[0].name;
             const defaultMockup = mockupUrls[firstColor] || Object.values(mockupUrls)[0] || '';
-            const defaultSize = p.sizes[0];
-            const defaultPrice = p.prices[defaultSize];
-
-            // Build size options string for Snipcart custom field: "XS|S|M|L|XL|2XL"
-            const sizeOptionsStr = p.sizes.join('|');
-
-            // Build the Snipcart product ID: slug-size-color (lowercase)
-            const defaultItemId = slug + '-' + defaultSize + '-' + firstColor.toLowerCase().replace(/\s+/g, '-');
 
             const colorSwatches = p.colors.map((c, i) =>
-                `<span class="color-swatch ${i===0?'active':''}" style="background:${c.hex}" data-color="${c.name}" data-slug="${slug}" data-mockup="${mockupUrls[c.name] || ''}" onclick="selectColor(this)" title="${c.name}"></span>`
+                `<button type="button" class="color-swatch ${i===0?'active':''}" style="background:${c.hex}" data-color="${c.name}" data-slug="${slug}" data-mockup="${mockupUrls[c.name] || ''}" title="${c.name}" aria-label="Garment base ${c.name}"></button>`
             ).join('');
 
             const sizeChips = p.sizes.map((s, i) =>
-                `<span class="size-chip ${i===0?'active':''}" data-size="${s}" data-slug="${slug}" onclick="selectSize(this)">${s}</span>`
+                `<button type="button" class="size-chip ${i===0?'active':''}" data-size="${s}" data-slug="${slug}">${s}</button>`
             ).join('');
+
+            const basePrice = p.prices[p.sizes[0]];
 
             card.innerHTML = `
                 <div class="card-image">
@@ -476,30 +1239,18 @@
                     <h3>${p.name}</h3>
                     <p class="subtitle">${p.subtitle}</p>
                     <p class="desc">${p.description}</p>
-                    <p class="price" id="price-${slug}">$${defaultPrice.toFixed(2)}</p>
+                    <p class="price" id="price-${slug}">$${basePrice.toFixed(2)}</p>
                     <div class="options">
                         <label>Garment Base</label>
-                        <div class="color-row">${colorSwatches}<span class="color-name">White</span></div>
+                        <div class="color-row">${colorSwatches}<span class="color-name">${firstColor}</span></div>
                     </div>
                     <div class="options">
                         <label>Size</label>
                         <div class="size-row">${sizeChips}</div>
                     </div>
+                    <p class="selection-note" id="note-${slug}">Selected: ${firstColor} / ${p.sizes[0]}</p>
                     <p class="mockup-note">Preview shows design on white base garment. Actual AOP product covers the entire garment.</p>
-                    <button class="atc snipcart-add-item"
-                        id="btn-${slug}"
-                        data-item-id="${defaultItemId}"
-                        data-item-price="${defaultPrice}"
-                        data-item-url="https://blueskytechnician.github.io/snp-server/"
-                        data-item-name="${p.name} (${p.subtitle})"
-                        data-item-image="${defaultMockup}"
-                        data-item-description="${p.description}"
-                        data-item-custom1-name="Size"
-                        data-item-custom1-options="${sizeOptionsStr}"
-                        data-item-custom1-value="${defaultSize}"
-                        data-item-custom2-name="Garment Base"
-                        data-item-custom2-options="${p.colors.map(c => c.name).join('|')}"
-                        data-item-custom2-value="${firstColor}">Add to Cart</button>
+                    <div class="atc-row"><button type="button" class="atc" data-slug="${slug}">Add to Cart</button><button type="button" class="buy-now" data-slug="${slug}">Buy Now</button></div>
                 </div>
             `;
             grid.appendChild(card);
@@ -517,38 +1268,7 @@
         document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
     }
 
-    // ─── SIZE SELECTION ───────────────────────────────────
-    // Updates the visible price AND the Snipcart data-item-*
-    // attributes on the button so the correct variant is added
-    // ──────────────────────────────────────────────────────
-    function selectSize(el) {
-        const slug = el.dataset.slug;
-        const size = el.dataset.size;
-        el.closest('.size-row').querySelectorAll('.size-chip').forEach(s => s.classList.remove('active'));
-        el.classList.add('active');
-
-        const p = ALL_PRODUCTS[slug];
-        const price = p.prices[size];
-
-        // Update displayed price
-        document.getElementById('price-' + slug).textContent = '$' + price.toFixed(2);
-
-        // Update Snipcart button attributes
-        const btn = document.getElementById('btn-' + slug);
-        if (btn) {
-            btn.setAttribute('data-item-price', price);
-            btn.setAttribute('data-item-custom1-value', size);
-            // Update the item ID to match the size/color combo for order validation
-            const color = btn.closest('.card').querySelector('.color-swatch.active');
-            const colorName = color ? color.dataset.color : 'White';
-            btn.setAttribute('data-item-id', slug + '-' + size + '-' + colorName.toLowerCase().replace(/\s+/g, '-'));
-        }
-    }
-
     // ─── COLOR SWITCH ──────────────────────────────────────
-    // Updates the mockup image AND the Snipcart data-item-image
-    // and data-item-custom2-value attributes
-    // ──────────────────────────────────────────────────────
     function selectColor(el) {
         el.closest('.color-row').querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
         el.classList.add('active');
@@ -556,28 +1276,14 @@
         const mockupUrl = el.dataset.mockup;
         const colorName = el.closest('.color-row').querySelector('.color-name');
         if (colorName) colorName.textContent = el.dataset.color;
-
-        // Update mockup image
-        if (mockupUrl) {
-            const img = document.getElementById('img-' + slug);
-            if (img) {
-                img.style.opacity = '0';
-                setTimeout(() => {
-                    img.src = mockupUrl;
-                    img.style.opacity = '1';
-                }, 200);
-            }
-        }
-
-        // Update Snipcart button attributes for the new color
-        const btn = document.getElementById('btn-' + slug);
-        if (btn) {
-            if (mockupUrl) btn.setAttribute('data-item-image', mockupUrl);
-            btn.setAttribute('data-item-custom2-value', el.dataset.color);
-            // Update item ID to match size/color combo
-            const size = btn.closest('.card').querySelector('.size-chip.active');
-            const sizeName = size ? size.dataset.size : btn.getAttribute('data-item-custom1-value');
-            btn.setAttribute('data-item-id', slug + '-' + sizeName + '-' + el.dataset.color.toLowerCase().replace(/\s+/g, '-'));
+        const img = document.getElementById('img-' + slug);
+        if (mockupUrl && img) {
+            const preload = new Image();
+            preload.onload = () => { img.src = mockupUrl; img.style.opacity = '1'; };
+            preload.src = mockupUrl;
+            img.style.opacity = '0';
+        } else if (img) {
+            img.style.opacity = '1';
         }
     }
 
@@ -614,6 +1320,99 @@
         window.scrollTo(0, 0);
     }
 
+    // ─── SIZE SELECTION ───────────────────────────────────
+    const ALL_PRODUCTS = () => ({ ...DARK_PRODUCTS, ...LIGHT_PRODUCTS });
+    const COLOR_SLUG = (c) => String(c).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const SIZE_ORDER = ['XS','S','M','L','XL','2XL','3XL'];
+
+    function selectSize(el) {
+        const row = el.closest('.size-row');
+        row.querySelectorAll('.size-chip').forEach(s => s.classList.remove('active'));
+        el.classList.add('active');
+        const slug = el.dataset.slug;
+        const p = ALL_PRODUCTS()[slug];
+        if (!p) return;
+        const price = p.prices[el.dataset.size];
+        const out = document.getElementById('price-' + slug);
+        if (out && typeof price === 'number') out.textContent = '$' + price.toFixed(2);
+        const note = document.getElementById('note-' + slug);
+        if (note) note.textContent = 'Selected: ' + getCardColor(el) + ' / ' + el.dataset.size + ' \u2014 ' + baseLabel(p).replace('White base ', '');
+    }
+
+    function baseLabel(p) {
+        return /super-soft/i.test(p.subtitle) ? 'White base tee (super-soft)' : (/heavyweight/i.test(p.subtitle) ? 'White base tee (heavyweight)' : 'White base garment');
+    }
+
+    function getCardColor(scopeEl) {
+        const card = scopeEl.closest('.card');
+        const sw = card && card.querySelector('.color-swatch.active');
+        return sw ? sw.dataset.color : 'White';
+    }
+
+    // ─── CART HELPERS ────────────────────────────────────
+    function openCart() {
+        if (window.Snipcart && Snipcart.api && Snipcart.api.ui) Snipcart.api.ui.cart.open();
+    }
+
+    function sizeAvailable(p, size) {
+        if (!p || !Array.isArray(p.sizes)) return false;
+        const i = SIZE_ORDER.indexOf(size);
+        const last = SIZE_ORDER.indexOf(p.sizes[p.sizes.length - 1]);
+        return p.sizes.includes(size) || (i > -1 && last > -1 && i < last);
+    }
+
+    function buildItem(slug, color, size) {
+        const p = ALL_PRODUCTS()[slug];
+        if (!p) return null;
+        const price = p.prices[size];
+        if (typeof price !== 'number') return null;
+        const mockupUrls = MOCKUP_MAP[p.mockupKey] || {};
+        return {
+            id: slug + '-' + size + '-' + COLOR_SLUG(color),
+            name: p.name + ' (' + p.subtitle + ')',
+            price: price,
+            url: 'https://blueskytechnician.github.io/snp-server/',
+            description: p.description,
+            image: mockupUrls[color] || Object.values(mockupUrls)[0] || '',
+            quantity: 1,
+            customFields: [
+                { name: 'Garment Base', type: 'readonly', options: color, value: color },
+                { name: 'Size', type: 'readonly', options: size, value: size }
+            ]
+        };
+    }
+
+    function addToCart(btn) {
+        const slug = btn.dataset.slug;
+        const card = btn.closest('.card');
+        const color = getCardColor(btn);
+        const size = card.querySelector('.size-chip.active').dataset.size;
+        const p = ALL_PRODUCTS()[slug];
+        if (!p) { showToast('Hmm \u2014 that product could not be found. Try reloading.'); return; }
+        if (!sizeAvailable(p, size)) { showToast('Size ' + size + ' is not available \u2014 pick another size.'); return; }
+        const item = buildItem(slug, color, size);
+        if (!item) { showToast('That size is not priced yet \u2014 pick another size.'); return; }
+        Snipcart.api.cart.items.add(item);
+        showToast(p.name + ' (' + color + '/' + size + ') added to cart');
+    }
+
+    function buyNow(btn) {
+        const slug = btn.dataset.slug;
+        const card = btn.closest('.card');
+        const color = getCardColor(btn);
+        const size = card.querySelector('.size-chip.active').dataset.size;
+        const p = ALL_PRODUCTS()[slug];
+        if (!p) { showToast('Hmm \u2014 that product could not be found. Try reloading.'); return; }
+        if (!sizeAvailable(p, size)) { showToast('Size ' + size + ' is not available \u2014 pick another size.'); return; }
+        const item = buildItem(slug, color, size);
+        if (!item) { showToast('That size is not priced yet \u2014 pick another size.'); return; }
+        Snipcart.api.cart.items.add(item).then(() => {
+            if (window.Snipcart && Snipcart.api && Snipcart.api.ui) Snipcart.api.ui.cart.open();
+        }).catch(() => {
+            showToast('Cart is not ready yet \u2014 try again in a second.');
+        });
+    }
+
     // ─── TOAST ───────────────────────────────────────────
     function showToast(msg) {
         const t = document.getElementById('toast');
@@ -625,6 +1424,17 @@
     // ─── INIT ────────────────────────────────────────────
     renderProducts(DARK_PRODUCTS, 'darkGrid', false);
     renderProducts(LIGHT_PRODUCTS, 'lightGrid', true);
+
+    // Delegated fallback: guarantees the cart controls work even if an inline
+    // handler is stripped by a sanitizer or the DOM is re-rendered.
+    document.getElementById('storeContent').addEventListener('click', function (e) {
+        const hit = e.target.closest('[data-slug]');
+        if (!hit) return;
+        if (hit.classList.contains('add-to-cart') || hit.classList.contains('atc')) { e.preventDefault(); addToCart(hit); }
+        else if (hit.classList.contains('buy-now')) { e.preventDefault(); buyNow(hit); }
+        else if (hit.classList.contains('color-swatch')) { e.preventDefault(); selectColor(hit); }
+        else if (hit.classList.contains('size-chip')) { e.preventDefault(); selectSize(hit); }
+    });
 
     const lightSection = document.getElementById('light');
     if (lightSection) themeObserver.observe(lightSection);
