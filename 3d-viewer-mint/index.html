@@ -328,6 +328,20 @@ const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.
  *   and invisible. The drawstrings used to be white too (two bounding
  *   boxes, cord centres x +/-0.097, z ~0.35); fix round 2 puts the
  *   print on them instead (see CORDS above) — the boxes are gone.
+ * - Underside (fix round 2, second pass): the shell is closed, so its
+ *   bottom is a dome curving up into the cavity (top y -0.683, hem
+ *   -0.9419). From below you see the dome's EXTERIOR, not the interior
+ *   — so the white lining (BackSide) cannot fix it: the streaks the
+ *   ?v=3 check saw are the front print smeared across the dome's curve
+ *   by the projective UVs. Triangles whose average normal points down
+ *   (ny < -0.5 — measured 1,610 of them, dome + sleeve undersides +
+ *   hem rim) are therefore plain white: the dome is not a printed
+ *   surface, and white reads as pale fabric, like the cuffs. The
+ *   figure sits on vertical panels (normals ~horizontal), so it is
+ *   untouched; sleeve undersides were white panel in the texture
+ *   anyway. (First pass of this round put the lining in for the true
+ *   interior — cuff and pocket insides — which is a different surface
+ *   and still stands.)
  *   The sleeves (|x| > 0.45) get the print wrapped around them, the same
  *   as the live viewer; the figure's dark ink spans x -0.12..+0.10, so
  *   the sleeves show white panel.
@@ -388,11 +402,16 @@ function remapMint(geometry) {
     const cx = (pos.getX(ids[0]) + pos.getX(ids[1]) + pos.getX(ids[2])) / 3;
     const cy = (pos.getY(ids[0]) + pos.getY(ids[1]) + pos.getY(ids[2])) / 3;
     const cz = (pos.getZ(ids[0]) + pos.getZ(ids[1]) + pos.getZ(ids[2])) / 3;
+    const ny = (nor.getY(ids[0]) + nor.getY(ids[1]) + nor.getY(ids[2])) / 3;
     // Hood keeps plain white; everything else takes the print, split
     // front/back by centroid z-sign. The cords fall into the front
     // bucket (z > 0) and take the print by the same projective mapping
     // as the chest — art on the strings (fix round 2, fix-list item 3).
-    const isWhite = cy > MINT.HOOD_Y;
+    // Downward-facing triangles (the shell's bottom dome — the closed
+    // underside — plus sleeve undersides and the hem rim) are white
+    // too: the dome is not a printed surface, and the projective UVs
+    // smear the art across its curve into vertical streaks (?v=3).
+    const isWhite = cy > MINT.HOOD_Y || ny < -0.5;
     const dst = isWhite ? out.white : (cz >= 0 ? out.front : out.back);
     const isFront = dst === out.front;
     for (const i of ids) {
