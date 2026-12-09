@@ -609,9 +609,9 @@ window.addEventListener('resize', () => {
 // (frameCount proved it: 7 frames in 8 s) — that is the whole cause of
 // the "very slow" spin, not the speed value. The first attempt at a fix
 // (scaling autoRotateSpeed by 60/fpsEMA) could not work: the fps EMA
-// read 21-27 while the true rate was <1 fps, because the dt clamp (0.1)
-// made sparse frames look like 10 fps minimum — so it under-compensated
-// by ~60x. Passing the real elapsed seconds to update(dt) makes the
+// read 21-27 while the true rate was ~1 fps, because frames arrive in
+// bursts and the EMA weights frames, not wall-clock seconds — so it
+// under-compensated by ~60x. Passing the real elapsed seconds to update(dt) makes the
 // turn wall-clock-correct at any frame rate (r160 scales the
 // auto-rotation angle by deltaTime); autoRotateSpeed stays a constant
 // 3.0 (20 s/orbit). At <1 fps the turn is still a slideshow, but it
@@ -619,25 +619,25 @@ window.addEventListener('resize', () => {
 // 60 fps, where it was always correct. dt is capped at 1 s so a return
 // from a backgrounded tab cannot jump the camera.
 const clock = new THREE.Clock();
-let fpsEMA = 60;
+const startTime = performance.now();
 let frameCount = 0; // fix round 2: true animate rate, for the spin probe
 function animate() {
   requestAnimationFrame(animate);
   frameCount++;
   const rawDt = clock.getDelta();
   const dt = Math.min(rawDt, 1.0);
-  if (rawDt > 0) {
-    const fps = 1 / rawDt; // unclamped: the debug fps is the TRUE rate
-    fpsEMA = fpsEMA * 0.9 + fps * 0.1;
-  }
   controls.update(dt);
   renderer.render(scene, camera);
   // Debug readout for the verification drivers (azimuth/polar in
-  // radians, fps EMA, live speed). No UI, no cost.
+  // radians, live speed, true wall-clock fps). No UI, no cost. The fps
+  // here is frames / wall-clock seconds since load — an EMA over
+  // per-frame dt lies when frames arrive in bursts (it read 21-27
+  // while the true rate was ~1 fps, which hid the root cause).
+  const elapsed = (performance.now() - startTime) / 1000;
   window.__VIEWER_DEBUG__ = {
     azimuth: controls.getAzimuthalAngle(),
     polar: controls.getPolarAngle(),
-    fps: fpsEMA,
+    fps: elapsed > 0.5 ? frameCount / elapsed : 60,
     autoRotateSpeed: controls.autoRotateSpeed,
     autoRotate: controls.autoRotate,
     spinWanted: spinWanted,
