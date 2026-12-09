@@ -13,7 +13,14 @@
   #panel {
     position: absolute; left: 0; right: 0; bottom: 0;
     padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, rgba(0,0,0,.82) 30%);
+    /* Round 5: the old gradient (0.82 black) sat over exactly the screen
+       rows where the cuffs, hem and floor live (rows ~800-1000 of 1000),
+       so it multiplied everything there to near-black — the key-light
+       shadows under the cuffs read as black discs, the lower sleeve gaps
+       as black wedges, the floor as fading to black. Capped at 0.55 so
+       the bottom of the screen stays grey, not black; the text still has
+       a dark backing where it sits. */
+    background: linear-gradient(transparent, rgba(0,0,0,.55) 35%);
     pointer-events: none;
   }
   #panel h1 { margin: 0 0 2px; font-size: 19px; letter-spacing: .4px; }
@@ -117,12 +124,19 @@ controls.maxDistance = 3.2;
 controls.minPolarAngle = 0.35;
 controls.maxPolarAngle = Math.PI - 0.35;
 controls.autoRotate = true;
-controls.autoRotateSpeed = 1.0;
+controls.autoRotateSpeed = 2.5; // round 5: r160 source says 2.0 = 30 s/orbit
+// at 60 fps; 1.0 was 60 s/orbit (6 deg/s) and read as nearly stationary on
+// the ?v=8 check. 2.5 = 24 s/orbit. (That slowness may also be cloud-browser
+// rAF throttling and the featureless white back, where rotation is nearly
+// invisible — the speed is the part we can fix.)
 
 // Lighting: soft key + fill + rim so the graphite art reads on all sides.
 scene.add(new THREE.HemisphereLight(0xffffff, 0x2a241f, 0.9));
 const key = new THREE.DirectionalLight(0xffffff, 1.75);
-key.position.set(1.2, 2.0, 1.5);
+key.position.set(0.5, 2.2, 1.0); // round 5: was (1.2, 2.0, 1.5) — that angled
+// key threw each sleeve's shadow sideways onto the floor beside the cuff,
+// where it read as a black disc (see the floor note below). More overhead,
+// the shadows fall almost straight down and tuck under the garment.
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 key.shadow.camera.left = -0.8; key.shadow.camera.right = 0.8;
@@ -141,15 +155,40 @@ const fill2 = new THREE.DirectionalLight(0xfff2e0, 0.35);
 fill2.position.set(-1.2, 0.6, 1.4);
 scene.add(fill2);
 
-// Light studio floor (round 4): the old invisible ShadowMaterial plane left
-// the ground under the garment the same near-black as the page background, so
-// the real gaps — under the hem, between sleeve and torso — read as black
-// discs and slits. A visible mid-grey floor gives those gaps a floor to show,
-// and the key light's shadow falls on it as a soft grey shadow. This replaces
-// the ShadowMaterial plane, so the shadow is the light's own.
+// Light studio floor (round 4, reworked round 5): the old invisible
+// ShadowMaterial plane left the ground under the garment the same
+// near-black as the page background, so the real gaps — under the hem,
+// between sleeve and torso — read as black discs and slits. A visible
+// mid-grey floor gives those gaps a floor to show, and the key light's
+// shadow falls on it as a soft grey shadow. This replaces the
+// ShadowMaterial plane, so the shadow is the light's own.
+// Round 5: the 6x6 floor's far edge sat at screen row ~60% — a hard
+// straight horizon line against the dark page background (worse in side
+// views, where it cut diagonally) — and its warm #8f8a83 read beige.
+// Now 10x10 with a canvas radial gradient: neutral light grey in the
+// middle (full light out to ~2.2 units, covering the garment and its
+// shadow), fading smoothly to the page background #141210 by the edge,
+// so there is no horizon line at all — the floor melts into the backdrop
+// like a studio cyclorama. The gradient is the texture (map), so the
+// floor still receives the key light's shadow in the light zone.
+function makeFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  grad.addColorStop(0.0, '#8f8f8f');
+  grad.addColorStop(0.22, '#8f8f8f');
+  grad.addColorStop(0.5, '#141210');
+  grad.addColorStop(1.0, '#141210');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(6, 6),
-  new THREE.MeshStandardMaterial({ color: 0x8f8a83, roughness: 1.0, metalness: 0 })
+  new THREE.PlaneGeometry(10, 10),
+  new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 1.0, metalness: 0 })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.position.y = 0;
@@ -273,6 +312,14 @@ const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness:
 // Material for the caps that close the cuff and hem openings: dark warm
 // grey, like fabric in shadow — not a black hole, not a pale slab.
 const capMat = new THREE.MeshStandardMaterial({ color: 0x35302b, roughness: 1.0, metalness: 0, side: THREE.DoubleSide });
+
+// Material for the two small patches inside the hood (throat, centre-back
+// slit): coloured to match the darkened lining (Fleece_Grey_In base
+// 0.456/0.468/0.491 x 0.42 = 0.192/0.196/0.206), so a patch reads as shadow
+// inside the opening, not as a distinct object. Round 5: the throat patch
+// used capMat and was 0.16 wide — 13x the 12 mm slot — and read as a black
+// oval blob at the bottom of the hood opening.
+const liningPatchMat = new THREE.MeshStandardMaterial({ color: 0x313235, roughness: 1.0, metalness: 0, side: THREE.DoubleSide });
 
 /**
  * A slightly domed disc that closes an opening (cuff, hem) from the inside.
@@ -486,8 +533,8 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
   // lining interior and reads as shadow at the bottom of the opening, not as
   // an object. NOTE: this is added to the hoodie group, which is lifted
   // +0.02, so local y 0.65 lands at world y 0.67, centred on the slot.
-  const throat = new THREE.Mesh(new THREE.CircleGeometry(1, 24), capMat);
-  throat.scale.set(0.08, 0.016, 1);
+  const throat = new THREE.Mesh(new THREE.CircleGeometry(1, 24), liningPatchMat);
+  throat.scale.set(0.035, 0.012, 1); // round 5: was 0.08 x 0.016 (0.16 wide)
   throat.position.set(0, 0.65, 0.04);
   hoodie.add(throat);
   // Back-slit patch (round 4): the black triangle in the hood opening is
@@ -501,7 +548,7 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
   // so the triangle blends into the dark hood interior; from the back the
   // slit still reads as the same dark centre-back seam, no worse than before.
   // NOTE: local y 0.73 lands at world y 0.75 with the group's +0.02 lift.
-  const slitPatch = new THREE.Mesh(new THREE.CircleGeometry(1, 24), capMat);
+  const slitPatch = new THREE.Mesh(new THREE.CircleGeometry(1, 24), liningPatchMat); // round 5: recolored to lining; size unchanged
   slitPatch.scale.set(0.02, 0.03, 1);
   slitPatch.position.set(0, 0.73, -0.198);
   hoodie.add(slitPatch);
