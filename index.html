@@ -662,6 +662,21 @@
         }
         .light-mode .mockup-note { color: var(--light-muted); }
 
+        .view-3d {
+            display: inline-block;
+            margin: 6px 0 2px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1.5px solid var(--accent);
+            padding-bottom: 2px;
+        }
+        .view-3d:hover { opacity: 0.75; }
+        .light-mode .view-3d { color: var(--light-accent); border-color: var(--light-accent); }
+
         /* ════════════════════════════════════════════════
            QUALITY / ABOUT
            ════════════════════════════════════════════════ */
@@ -1107,7 +1122,8 @@
             ],
             sizes: ['XS','S','M','L','XL','2XL','3XL'],
             prices: { XS:59.99, S:59.99, M:59.99, L:59.99, XL:59.99, '2XL':62.99, '3XL':64.99 },
-            description: 'Stern military woman in peaked cap with star emblem. Cut-and-sew all-over recycled hoodie — design covers front, back, sleeves, hood, and pocket area.'
+            description: 'Stern military woman in peaked cap with star emblem. Cut-and-sew all-over recycled hoodie — design covers front, back, sleeves, hood, and pocket area.',
+            viewer: '3d-viewer-mint/'
         },
         // Eternal Embrace + The Hold PULLED Dec 8, 2026 — pocket-seam/heads fix pending. Restore from git history (blob d451f3e0).
     };
@@ -1187,6 +1203,7 @@
                     </div>
                     <p class="selection-note" id="note-${slug}">Selected: ${firstColor} / ${p.sizes[0]}</p>
                     <p class="mockup-note">Preview shows design on white base garment. Actual AOP product covers the entire garment.</p>
+                    ${p.viewer ? `<a class="view-3d" href="${p.viewer}" target="_blank" rel="noopener">View in 3D — spin it around</a>` : ''}
                     <div class="atc-row"><button type="button" class="atc" data-slug="${slug}">Add to Cart</button><button type="button" class="buy-now" data-slug="${slug}">Buy Now</button></div>
                 </div>
             `;
