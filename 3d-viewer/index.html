@@ -56,7 +56,8 @@
     </div>
     <p id="note">3D preview — the hoodie is shaped as if worn, with a filled-out chest,
       fuller sleeves with a slight elbow bend and the hood sitting upright;
-      no model inside. The Shadow Sentinel artwork is sized to the visible
+      no model inside. It stands on a light studio floor, so the gaps between
+      the sleeves and the body read as empty space. The Shadow Sentinel artwork is sized to the visible
       chest panel, so the whole figure — hat included — sits clear of the
       hood opening, front and back. The hood is the plain base fabric, its
       dark interior is the lining in shadow, and the sleeves and sides show
@@ -140,16 +141,20 @@ const fill2 = new THREE.DirectionalLight(0xfff2e0, 0.35);
 fill2.position.set(-1.2, 0.6, 1.4);
 scene.add(fill2);
 
-// Soft ground shadow. Kept faint (round 3: the old 0.28 opacity plus the
-// oversized hem cap read as one solid black disc under the hem).
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(4, 4),
-  new THREE.ShadowMaterial({ opacity: 0.15 })
+// Light studio floor (round 4): the old invisible ShadowMaterial plane left
+// the ground under the garment the same near-black as the page background, so
+// the real gaps — under the hem, between sleeve and torso — read as black
+// discs and slits. A visible mid-grey floor gives those gaps a floor to show,
+// and the key light's shadow falls on it as a soft grey shadow. This replaces
+// the ShadowMaterial plane, so the shadow is the light's own.
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(6, 6),
+  new THREE.MeshStandardMaterial({ color: 0x8f8a83, roughness: 1.0, metalness: 0 })
 );
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = 0;
-ground.receiveShadow = true;
-scene.add(ground);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0;
+floor.receiveShadow = true;
+scene.add(floor);
 
 const texLoader = new THREE.TextureLoader();
 function loadPrint(url) {
@@ -416,6 +421,15 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
         mat.side = THREE.DoubleSide;
         mat.userData.wornDarkened = true;
       }
+      // Round 4: the model's ribbing (hem band, cuff bands, pocket trim) is
+      // dark grey in the source model, so on a white garment it rendered as
+      // a near-black band under the hem and cuffs — the "black discs". The
+      // print is all-over white, so the ribbing is white too; the ribbed
+      // geometry still gives the bands their definition through shading.
+      if (mat.name === 'Rib_Grey' && !mat.userData.wornWhitened) {
+        mat.color.set(0xffffff);
+        mat.userData.wornWhitened = true;
+      }
       if (mat.name === 'Fleece_Grey') {
         // Outer body: extract this group's triangles, then split front/back
         // and re-map UVs onto the print files.
@@ -443,16 +457,54 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
   });
   // Close the open cuff and hem ends so they read as shaded fabric inside
   // the garment, not black holes. Positions and sizes measured on the
-  // reshaped geometry (round 3): cuff openings are ellipses x ±0.091 by
-  // z ±0.067 around (±0.37, 0.05, +0.04); the hem rim is x ±0.212 by
-  // z ±0.135 at y 0.003, and the tube just above it is x ±0.211 by
-  // z ±0.164. The old caps were WIDER than the openings (cuff r 0.084
-  // vs rim 0.071; hem r 0.22 vs rim 0.212), so they stuck out past the
-  // silhouette and read as flat black discs. These sit strictly INSIDE
-  // each opening with ~12 mm of margin, so they read as shaded interior.
-  hoodie.add(makeCap(0.078, new THREE.Vector3(0.37, 0.06, 0.04), -0.015, 0.705));
-  hoodie.add(makeCap(0.078, new THREE.Vector3(-0.37, 0.06, 0.04), -0.015, 0.705));
+  // reshaped geometry (round 4 — correction to round 3: the round-3 cuff caps
+  // were centred on the RIM (±0.37, y 0.06), but the sleeve tube at the cap's
+  // height is centred ~0.31–0.33, so the caps stuck out ~11–22 mm past the
+  // sleeve's outer silhouette and read as flat black discs under the cuffs;
+  // the rasterizer shows them at 4–8 px outside the sleeve at 480 px wide.
+  // These sit on the tube's own axis at their height — cuff sections measured
+  // by cutting the reshaped shell at world y 0.08–0.12: centre x ±0.31–0.32,
+  // z ~0.03, half-widths ~0.10 x / ~0.07 z — with a small radius (0.05) and a
+  // shallow sag, so they sit well inside the tube and only read as dark
+  // interior through the opening. NOTE: caps are added to the hoodie group,
+  // which is lifted +0.02, so local y 0.12 lands at world y 0.14, deep enough
+  // that no glancing sightline from the front camera reaches them past the
+  // sleeve's inner wall. The hem cap is unchanged (round 3 size): the
+  // rasterizer shows 0 px of it from front, side and back — it never
+  // protruded; the hem "disc" was the dark-grey rib band plus the black
+  // background below it, both fixed elsewhere in this round.
+  hoodie.add(makeCap(0.05, new THREE.Vector3(0.32, 0.12, 0.03), -0.01, 0.9));
+  hoodie.add(makeCap(0.05, new THREE.Vector3(-0.32, 0.12, 0.03), -0.01, 0.9));
   hoodie.add(makeCap(0.20, new THREE.Vector3(0, 0.03, 0), 0.02, 0.70));
+  // throat patch (round 4): a real 12 mm slot sits at the bottom of the hood
+  // opening, centre x — the outer shell's neck edge ends at y 0.662 and the
+  // lining's lower edge at 0.674. It is a genuine hole, but it is NOT the
+  // black triangle (traced rays show the triangle is the centre-back slit
+  // seen through the opening — see the slit patch below). This patch closes
+  // the neck slot anyway: a small dark vertical patch just inside the opening
+  // (z 0.04, well behind the chest front at z ~0.15); it blends with the dark
+  // lining interior and reads as shadow at the bottom of the opening, not as
+  // an object. NOTE: this is added to the hoodie group, which is lifted
+  // +0.02, so local y 0.65 lands at world y 0.67, centred on the slot.
+  const throat = new THREE.Mesh(new THREE.CircleGeometry(1, 24), capMat);
+  throat.scale.set(0.08, 0.016, 1);
+  throat.position.set(0, 0.65, 0.04);
+  hoodie.add(throat);
+  // Back-slit patch (round 4): the black triangle in the hood opening is
+  // NOT the neck slot — traced rays show the see-through path runs through
+  // the opening, across the hood interior, and out the model's real
+  // centre-back slit (x ~0, y 0.73–0.77, z ~-0.21), a narrow gap between the
+  // shell's boundary loops. The throat patch above sits below that path and
+  // cannot block it. This small dark patch sits just inside the shell at the
+  // slit (world y 0.72–0.78, z -0.198, just inside the lining at z ~-0.206)
+  // and plugs it: from the front the rays now hit dark patch instead of sky,
+  // so the triangle blends into the dark hood interior; from the back the
+  // slit still reads as the same dark centre-back seam, no worse than before.
+  // NOTE: local y 0.73 lands at world y 0.75 with the group's +0.02 lift.
+  const slitPatch = new THREE.Mesh(new THREE.CircleGeometry(1, 24), capMat);
+  slitPatch.scale.set(0.02, 0.03, 1);
+  slitPatch.position.set(0, 0.73, -0.198);
+  hoodie.add(slitPatch);
   // Lift the garment a touch off the ground plane so the hem is not
   // coplanar with its own shadow (round 3: the old hem cap plus the
   // ground shadow read as one black disc under the hem).
@@ -466,25 +518,48 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
 
 // Buttons: spin toggle, front/back snap, reset.
 const spinBtn = document.getElementById('btn-spin');
-let targetYaw = null;
 function setSpin(on) {
   controls.autoRotate = on;
   spinBtn.classList.toggle('on', on);
   spinBtn.textContent = on ? '⟳ Spinning' : '⟳ Spin';
 }
 spinBtn.addEventListener('click', () => setSpin(!controls.autoRotate));
-controls.addEventListener('start', () => { if (controls.autoRotate) setSpin(false); targetYaw = null; });
-// Front/Back turn the model so the requested side faces wherever the camera is now.
-function cameraAzimuth() {
-  const o = new THREE.Vector3().subVectors(camera.position, controls.target);
-  return Math.atan2(o.x, o.z);
+controls.addEventListener('start', () => { if (controls.autoRotate) setSpin(false); });
+// Round 4: Front/Back used to rotate the MODEL toward a target yaw while the
+// camera kept its own damping momentum — after a big drag the leftover
+// momentum (OrbitControls decays sphericalDelta by 0.92/frame, so it keeps
+// swinging the camera for 1–2 s) carried the view back around to the front,
+// so Back would not hold. Now the buttons snap the CAMERA to the requested
+// azimuth (front = 0, back = π), keeping the user's zoom height and radius,
+// and first flush the momentum: one update() with damping off applies the
+// remainder once and zeroes it (three r160 OrbitControls source), so the snap
+// lands exactly and stays put. The model itself never rotates now.
+function flushMomentum() {
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
 }
-document.getElementById('btn-front').addEventListener('click', () => { setSpin(false); targetYaw = cameraAzimuth(); });
-document.getElementById('btn-back').addEventListener('click', () => { setSpin(false); targetYaw = cameraAzimuth() + Math.PI; });
+function snapCamera(azimuth) {
+  setSpin(false);
+  flushMomentum();
+  const off = new THREE.Vector3().subVectors(camera.position, controls.target);
+  const r = Math.max(off.length(), 0.5);
+  const horiz = Math.sqrt(Math.max(r * r - off.y * off.y, 0.01));
+  camera.position.set(
+    controls.target.x + horiz * Math.sin(azimuth),
+    controls.target.y + off.y,
+    controls.target.z + horiz * Math.cos(azimuth)
+  );
+  controls.update();
+}
+document.getElementById('btn-front').addEventListener('click', () => snapCamera(0));
+document.getElementById('btn-back').addEventListener('click', () => snapCamera(Math.PI));
 document.getElementById('btn-reset').addEventListener('click', () => {
-  setSpin(true); targetYaw = null;
+  setSpin(true);
+  flushMomentum();
   camera.position.set(0, 0.62, 1.75);
   controls.target.set(0, 0.52, 0);
+  controls.update();
 });
 
 window.addEventListener('resize', () => {
@@ -495,13 +570,6 @@ window.addEventListener('resize', () => {
 
 function animate() {
   requestAnimationFrame(animate);
-  if (targetYaw !== null && hoodie) {
-    // Rotate the model (not the camera) toward the requested facing.
-    let d = targetYaw - hoodie.rotation.y;
-    d = Math.atan2(Math.sin(d), Math.cos(d));
-    hoodie.rotation.y += d * 0.12;
-    if (Math.abs(d) < 0.01) { hoodie.rotation.y = targetYaw; targetYaw = null; }
-  }
   controls.update();
   renderer.render(scene, camera);
 }
