@@ -170,14 +170,19 @@ function splitFrontBack(geometry, matFront, matBack) {
       : [t * 3, t * 3 + 1, t * 3 + 2];
     const cz = (pos.getZ(ids[0]) + pos.getZ(ids[1]) + pos.getZ(ids[2])) / 3;
     const dst = cz >= 0 ? out.front : out.back;
+    const isFront = dst === out.front;
     for (const i of ids) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       dst.p.push(x, y, z);
       dst.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
-      dst.uv.push(
-        THREE.MathUtils.clamp((x - bb.min.x) / w, 0, 1),
-        THREE.MathUtils.clamp(1 - (y - bb.min.y) / h, 0, 1)
-      );
+      // v: garment top (max y) -> image top (v=1 with flipY). The old code used
+      // 1 - (y-min)/h, which put the figure upside down on the garment.
+      // u: front reads left-to-right as seen from the front; the back half is
+      // mirrored when viewed from behind, so its u is flipped to read correctly.
+      const u = isFront
+        ? THREE.MathUtils.clamp((x - bb.min.x) / w, 0, 1)
+        : THREE.MathUtils.clamp(1 - (x - bb.min.x) / w, 0, 1);
+      dst.uv.push(u, THREE.MathUtils.clamp((y - bb.min.y) / h, 0, 1));
     }
   }
   const meshes = [];
