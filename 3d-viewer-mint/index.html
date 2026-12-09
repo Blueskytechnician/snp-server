@@ -139,6 +139,9 @@ controls.autoRotateSpeed = 3.0; // base speed = 20 s/orbit at 60 fps.
 // Fix round 2: the live speed is scaled per-frame by 60/fps in
 // animate() (see there) — a throttled browser no longer turns slower in
 // wall-clock time. 3.0 is the 60-fps value, not a throttle workaround.
+// Debug handle for the verification drivers (read the controls state and
+// drive update() by hand). Preview page only; no UI.
+window.__CONTROLS__ = controls;
 
 // Lighting: soft key + fill + rim so the graphite art reads on all sides.
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8a83, 0.9)); // fix round:
