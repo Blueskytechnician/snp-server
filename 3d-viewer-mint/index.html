@@ -90,6 +90,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+// ?snap=front — clean still for the store card: spin off, front camera,
+// no UI chrome, white background, no floor. Default view is untouched.
+const snapMode = new URLSearchParams(location.search).get('snap') === 'front';
+window.__SNAP_READY__ = false;
+
 const statusEl = document.getElementById('status');
 const container = document.getElementById('app');
 
@@ -110,7 +115,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 container.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x141210);
+scene.background = new THREE.Color(snapMode ? 0xffffff : 0x141210);
 
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 20);
 camera.position.set(0, 0.62, 1.75);
@@ -124,7 +129,7 @@ controls.minDistance = 0.7;
 controls.maxDistance = 3.2;
 controls.minPolarAngle = 0.35;
 controls.maxPolarAngle = Math.PI - 0.35;
-controls.autoRotate = true;
+controls.autoRotate = !snapMode;
 controls.autoRotateSpeed = 3.0; // fix round: was 2.5 = 24 s/orbit at
 // 60 fps. The speed was NOT the cause of the dead spin (see the setSpin
 // note below — the code was verified headless and rotates fine); this is
@@ -207,6 +212,7 @@ floor.rotation.x = -Math.PI / 2;
 floor.position.y = 0;
 floor.receiveShadow = true;
 scene.add(floor);
+if (snapMode) floor.visible = false; // card still: no floor, no shadow
 
 const texLoader = new THREE.TextureLoader();
 function loadPrint(url) {
@@ -421,6 +427,9 @@ new GLTFLoader().load('white-hoodie.glb', (gltf) => {
   hoodie.position.y = MINT.LIFT;
   scene.add(hoodie);
   statusEl.textContent = '';
+  // Snap mode: signal the screenshot driver once the model is in; the
+  // textures finish loading on their own and the driver waits extra.
+  if (snapMode) setTimeout(() => { window.__SNAP_READY__ = true; }, 1200);
 }, undefined, (err) => {
   statusEl.textContent = 'Could not load the hoodie model. Check the connection and reload.';
   console.error(err);
@@ -444,7 +453,7 @@ const spinBtn = document.getElementById('btn-spin');
 // view holds; Reset switches it back on. If the live check still shows
 // zero turn with the toggle on and no interaction, the cause is the cloud
 // browser throttling rAF for a backgrounded tab, not this code.
-let spinWanted = true;
+let spinWanted = !snapMode;
 let resumeTimer = null;
 function setSpin(on) {
   spinWanted = on;
@@ -495,6 +504,17 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   controls.target.set(0, 0.52, 0);
   controls.update();
 });
+
+// Snap mode: hide every UI element and the dark page background so the
+// still is just the hoodie on white. Default view is untouched.
+if (snapMode) {
+  for (const id of ['panel', 'status', 'credit']) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  }
+  document.body.style.background = '#fff';
+  document.documentElement.style.background = '#fff';
+}
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
