@@ -30,6 +30,10 @@ in this workspace).
 
 ### New art-fit numbers (measured, supersede the table below)
 
+**Superseded Dec 9 by the large-size restore below** — uC is now 0.50
+at full scale (uSpan 1.698, vSpan 1.868). These numbers describe the
+?v=2 build only.
+
 - uC = 0.55 (head centre: face skin u 0.52–0.61 centre 0.565; face+hair
   u 0.49–0.63; hat dome u 0.47–0.62 centre 0.545; head hair+brim
   u 0.413–0.667 centre 0.540). Back mirror is now about uC = 0.55
@@ -55,7 +59,45 @@ in this workspace).
   fabric, exactly as the model ships" — wrong: the model's material is
   blue-grey and metallic, and it drew the sawtooth. Now plain white.
 - The "Art fit" table below is the FIRST build's numbers (hat top
-  0.566, clearance 0.076/0.095) — superseded by the numbers above.
+  0.566, clearance 0.076/0.095) — its SCALE numbers are current again
+  after the large-size restore below, but its centring claim (uC = 0.448)
+  is still disproved; the current numbers are in the large-size section.
+
+## Large size restored — Dec 9, Christopher's call (after the ?v=2 check)
+
+Christopher looked at ?v=2 and said: **"The large size was perfect,
+don't mind the drawstrings."** The 50% shrink is undone — the
+first-build scale is back, and the drawstrings crossing the face are
+accepted. Everything else from the fix round above is UNCHANGED
+(plain-white material, spin idle-resume at 3.0, double-sided materials +
+uplight, tightened cord boxes), so the ?v=2 live check's verdicts on
+sawtooth, spin and the underside still stand for this build; only the
+art mapping changed.
+
+- Scale back to 100%: uSpan 1.698, vSpan 1.868 (ratio 0.909, undistorted).
+  ART_Y −0.88..0.566 (first-build constants, recovered from the git blob
+  `cd59fb2c`). Figure spans y +0.566 (hat top) to −0.88 (feet): 91% of
+  the panel height (hem −0.9419 to front rim 0.642), dark ink ~32% of
+  the chest width. Hat clearance to front rim 0.076, back rim 0.095;
+  feet sit 0.062 above the hem bottom.
+- Centring is a COMPROMISE: uC = 0.50. The figure leans (body centre
+  u 0.448, head centre u 0.540–0.565), so neither centre can sit on the
+  line at once. At uC 0.50 the head sits ~0.09 raw right of the
+  centreline and the feet ~0.09 raw left — each ~0.05 in texture-u off
+  centre, the lean split evenly (first build: head 0.16 right; fix
+  round: head centred, feet would read left).
+- Back mirror: at uC 0.50, `2×uC − uFront` IS `1 − uFront`, so the mirror
+  is exact either way — no shift on either side.
+- CORDS (accepted by Christopher): the right cord (x +0.075..0.12,
+  centre +0.097) crosses the face — face skin spans x +0.034..+0.187,
+  face centre +0.110 — and both cords cross the outer hair/brim tips
+  (head spans x −0.148..+0.284). The left cord does not reach the face
+  or hat dome (face+hair left edge −0.017, hat dome −0.051 vs left cord
+  inner edge −0.080). This is how drawstrings hang over an all-over
+  print on the real garment.
+- The "New art-fit numbers" subsection above (uC 0.55, 50% scale) is
+  now superseded by this section; the fix-round table's rows 1–2
+  describe the ?v=2 build, not this one.
 
 ## What it is
 
@@ -114,14 +156,16 @@ below until the materials went double-sided with an uplight.
     sleeves show white panel. The kangaroo pocket gets the print by
     position, which is correct for all-over print.
 - **Back-mirror fix.** The live viewer mirrors the back with `1 − uFront`,
-  which mirrors about u 0.5 — but the figure's head is centred at u 0.55,
-  so the live back figure sits shifted left by 2×(0.5−0.55)×uSpan
-  (0.073 units on vinish, 0.085 raw here). This preview mirrors about the
-  head's centre instead (`2×uC − uFront`, uC = 0.55), so the head is
-  centred on both sides; the white-panel shift that causes is invisible.
+  which mirrors about u 0.5 — but the figure's head is centred at u 0.55
+  on the vinish build, so the live back figure sits shifted left by
+  2×(0.5−0.55)×uSpan (0.073 units on vinish). This preview mirrors about
+  the compromise centre instead (`2×uC − uFront`, uC = 0.50) — and at
+  uC 0.50 that IS `1 − uFront`, so the mirror is exact either way, no
+  shift on either side; the white-panel shift that causes is invisible.
   The live viewer was NOT changed — it still carries the ~0.073 shift,
   flagged here for a separate call. (First build used uC = 0.448, the
-  body's centre — that was the off-centre bug; see the fix-round section.)
+  body's centre — that was the off-centre bug; the ?v=2 build used
+  uC = 0.55, the head's centre — see the fix-round section.)
 - **Kept from the live viewer:** drag/touch spin, zoom, auto-rotate
   (now 3.0, ≈20 s/orbit, with idle-resume — a drag only pauses it and it
   picks back up 2.5 s after release; see the fix-round section),
@@ -134,9 +178,11 @@ below until the materials went double-sided with an uplight.
 
 ## Art fit — measured, not guessed
 
-**Superseded:** this table is the FIRST build's numbers (uC = 0.448, hat
-top 0.566). The live check disproved its centring claim; the current
-numbers are in the fix-round section above.
+**Superseded in part:** this table is the FIRST build's numbers (uC = 0.448,
+hat top 0.566). The live check disproved its centring claim (uC is now
+0.50, a compromise — see the large-size restore section above), but its
+scale numbers (hat top 0.566, clearance 0.076/0.095) are current again,
+because the large size was restored.
 
 Rim heights by ray-cast on the real file: front rim y 0.642, back rim
 y 0.661 (raw units). The print is sized so the hat top sits at y 0.566
@@ -195,7 +241,7 @@ and the real print textures):
 - **Floor, gradient, buttons, spin speed.** The floor/gradient/button
   code is identical to the live viewer's round-5 state, but this build
   has never been rendered in a real browser — the button snap, the
-  cyclorama fade and the 24 s/orbit spin all need the live check, same
+  cyclorama fade and the 20 s/orbit spin all need the live check, same
   as any viewer change.
 - **No real cloth drape or folds.** Same limit as the live viewer. The
   hood is plain base fabric; sleeves/sides show wrapped art, not the
