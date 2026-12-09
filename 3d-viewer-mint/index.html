@@ -66,8 +66,8 @@
       as delivered, so nothing here is reshaped, and its shell is closed —
       no caps, no patches, no centre-back slit. The Shadow Sentinel figure
       is full-size on the chest, centred between the head and the feet,
-      and the drawstrings may cross the face and hair — that's how they
-      hang on the real garment. The hood is the plain base fabric, its interior reads
+      and the drawstrings cross the face and hair with the print carried
+      onto them, so the figure reads as one continuous image. The hood is the plain base fabric, its interior reads
       light like the real thing, and the sleeves and sides show the artwork
       wrapped around as far as it reaches — not the exact sleeve/panel
       prints — so treat this as a spin-around preview of the design, not a
@@ -93,7 +93,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // ?snap=front — clean still for the store card: spin off, front camera,
 // no UI chrome, white background, no floor. Default view is untouched.
 const snapMode = new URLSearchParams(location.search).get('snap') === 'front';
+// ?view=below — test view: camera under the hem looking straight up into
+// the shell opening, spin off, UI hidden (dark background kept). Used to
+// verify the hem interior reads as plain white, not smeared art.
+const belowMode = new URLSearchParams(location.search).get('view') === 'below';
 window.__SNAP_READY__ = false;
+window.__VIEWER_READY__ = false;
 
 const statusEl = document.getElementById('status');
 const container = document.getElementById('app');
@@ -129,12 +134,11 @@ controls.minDistance = 0.7;
 controls.maxDistance = 3.2;
 controls.minPolarAngle = 0.35;
 controls.maxPolarAngle = Math.PI - 0.35;
-controls.autoRotate = !snapMode;
-controls.autoRotateSpeed = 3.0; // fix round: was 2.5 = 24 s/orbit at
-// 60 fps. The speed was NOT the cause of the dead spin (see the setSpin
-// note below — the code was verified headless and rotates fine); this is
-// a small bump to 20 s/orbit so the turn reads clearly even when the
-// cloud browser throttles rAF.
+controls.autoRotate = !snapMode && !belowMode;
+controls.autoRotateSpeed = 3.0; // base speed = 20 s/orbit at 60 fps.
+// Fix round 2: the live speed is scaled per-frame by 60/fps in
+// animate() (see there) — a throttled browser no longer turns slower in
+// wall-clock time. 3.0 is the 60-fps value, not a throttle workaround.
 
 // Lighting: soft key + fill + rim so the graphite art reads on all sides.
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8a83, 0.9)); // fix round:
@@ -226,9 +230,18 @@ const backTex  = loadPrint('textures/shadow-sentinel-hoodie-back.jpg');
 // NOTE: for Shadow Sentinel the hoodie front/back print files are byte-identical,
 // so frontTex and backTex show the same artwork — exactly like the real garment.
 
-const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
-const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
-// Plain white for hood + cords (fix round): the model's own material
+// Print is FRONT-sided only (fix round 2): the inside of the shell is
+// covered by a separate plain-white lining (BackSide, same geometry).
+// DoubleSide print let the art show, smeared, on the interior faces —
+// the ?v=3 check saw heavy vertical black/grey/beige streaking looking
+// straight up into the hem. Now the interior reads as pale fabric.
+const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0, side: THREE.FrontSide });
+const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0, side: THREE.FrontSide });
+// Plain-white interior lining — BackSide, so it renders only the inside
+// of the shell. Its front faces are culled, so it never z-fights the
+// print on the outside; from inside it hides the print's back faces.
+const liningMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, side: THREE.BackSide });
+// Plain white for the hood (fix round): the model's own material
 // carries a blue-grey photographic diffuse (mean RGB 196,204,212;
 // 97.6% of pixels B>R+10) and metallicFactor 1.0 — that is what drew the
 // pale-blue/grey sawtooth along the cords and neckline in the ?v=1
@@ -288,26 +301,33 @@ const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.
  *   0.50) — contaminated by the panel's own black border strips — not
  *   the figure; that is why it called the first build centred while
  *   the live eye saw the head right of the line.
- *   CORDS (accepted): at full scale the right cord (x +0.075..0.12,
- *   centre +0.097) crosses the face — face skin spans x +0.034..+0.187,
- *   face centre +0.110 — and both cords cross the outer hair/brim
- *   tips (head spans x -0.148..+0.283). The left cord does not reach
- *   the face or hat dome (face+hair left edge -0.017, hat dome -0.051
- *   vs left cord inner edge -0.080). Christopher accepts this; it is
- *   how drawstrings hang over an all-over print on the real garment.
+ *   CORDS (fix round 2, fix-list item 3): at full scale the right cord
+ *   (x +0.075..0.12, centre +0.097) crosses the face — face skin spans
+ *   x +0.034..+0.187, face centre +0.110 — and both cords cross the
+ *   outer hair/brim tips (head spans x -0.148..+0.283). The left cord
+ *   does not reach the face or hat dome. Christopher's call: the ART
+ *   goes ON the strings — where the cords cross the figure, the print
+ *   carries onto them so the figure reads as one continuous image.
+ *   The cords are therefore no longer classified white: they fall into
+ *   the front print bucket (they hang at z 0.15..0.38, in front of the
+ *   chest) and take the SAME projective UVs as the chest behind them
+ *   (u from x, v from y), so each point on a cord samples exactly the
+ *   texel the chest shows behind it. Above the figure (y > 0.65) the
+ *   cords are still white with the hood, and the print there is white
+ *   panel anyway (v clamps to 0.822), so the boundary is invisible.
  *   UVs are clamped into the white panel (u 0.137..0.869,
  *   v 0.045..0.822) so nothing samples the print file's black
  *   letterbox bars.
- * - Hood (centroid y > 0.65) and drawstrings (two thin tubes, bounding
- *   boxes below — cord centres x +/-0.097, z ~0.35) keep plain white:
- *   the model's own diffuse texture is blue-grey (mean RGB 196,204,212)
- *   and its material is metallic (metallicFactor 1.0), so the first
- *   build's white mesh — which used the model's own material — showed a
- *   pale-blue/grey jagged edge where the per-triangle classification
- *   boundary cut through the cords and the neckline. The white parts now
- *   use a fresh plain-white material (see whiteMat above), so the
- *   boundary is white-on-white and invisible. The cord boxes are
- *   tightened to hug the tubes (x +/-0.075..0.12).
+ * - Hood (centroid y > 0.65) keeps plain white: the model's own diffuse
+ *   texture is blue-grey (mean RGB 196,204,212) and its material is
+ *   metallic (metallicFactor 1.0), so the first build's white mesh —
+ *   which used the model's own material — showed a pale-blue/grey
+ *   jagged edge where the per-triangle classification boundary cut
+ *   through the neckline. The white parts now use a fresh plain-white
+ *   material (see whiteMat above), so the boundary is white-on-white
+ *   and invisible. The drawstrings used to be white too (two bounding
+ *   boxes, cord centres x +/-0.097, z ~0.35); fix round 2 puts the
+ *   print on them instead (see CORDS above) — the boxes are gone.
  *   The sleeves (|x| > 0.45) get the print wrapped around them, the same
  *   as the live viewer; the figure's dark ink spans x -0.12..+0.10, so
  *   the sleeves show white panel.
@@ -319,10 +339,10 @@ const MINT = {
   LIFT: 0.5004,
   HOOD_Y: 0.65,
   SLEEVE_X: 0.45,
-  CORDS: [
-    { x0: 0.075, x1: 0.12, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
-    { x0: -0.12, x1: -0.075, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
-  ],
+  // No CORDS boxes any more (fix round 2): the cords are no longer
+  // classified white — they take the front print by the same projective
+  // mapping as the chest, so the art carries onto them where they cross
+  // the figure (see the CORDS note in the header comment).
   INK_V_LO: 0.043, INK_V_HI: 0.817,
   ART_Y_LO: -0.88, ART_Y_HI: 0.566, // LARGE SIZE RESTORED Dec 9:
   // first-build scale (Christopher: "the large size was perfect").
@@ -331,8 +351,9 @@ const MINT = {
 
 /**
  * De-index one geometry, classify every triangle by its centroid, and
- * build three meshes: front print, back print, and white (hood + cords,
- * kept on the model's own UVs/material). The print halves are mapped from
+ * build four meshes: front print, back print, white (hood only, kept on
+ * the model's own UVs), and a plain-white interior lining (BackSide,
+ * same geometry as the print halves). The print halves are mapped from
  * the vertex position so the print file's white art panel lands on the
  * garment silhouette (u across the width, v down the height) — the same
  * projective mapping the live viewer uses, re-keyed for Mint's geometry.
@@ -349,6 +370,7 @@ function remapMint(geometry) {
     front: { p: [], n: [], uv: [] },
     back: { p: [], n: [], uv: [] },
     white: { p: [], n: [], uv: [] },
+    lining: { p: [], n: [] }, // no map, so no uv
   };
   const xC = (bb.min.x + bb.max.x) / 2; // garment is symmetric about x ~ 0
   const vSpan = (MINT.ART_Y_HI - MINT.ART_Y_LO) / (MINT.INK_V_HI - MINT.INK_V_LO);
@@ -359,8 +381,6 @@ function remapMint(geometry) {
   // u 0.540-0.565 (measured on the real file, see the header comment).
   // uC 0.50 splits the lean: head ~0.09 raw right, feet ~0.09 raw left.
   const uSpan = vSpan * (2048 / 2253);
-  const inCord = (x, y, z) => MINT.CORDS.some(b =>
-    x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && z >= b.z0 && z <= b.z1);
   for (let t = 0; t < triCount; t++) {
     const ids = idx
       ? [idx.getX(t * 3), idx.getX(t * 3 + 1), idx.getX(t * 3 + 2)]
@@ -368,15 +388,24 @@ function remapMint(geometry) {
     const cx = (pos.getX(ids[0]) + pos.getX(ids[1]) + pos.getX(ids[2])) / 3;
     const cy = (pos.getY(ids[0]) + pos.getY(ids[1]) + pos.getY(ids[2])) / 3;
     const cz = (pos.getZ(ids[0]) + pos.getZ(ids[1]) + pos.getZ(ids[2])) / 3;
-    // Hood and cords keep the model's own fabric; everything else takes
-    // the print, split front/back by centroid z-sign.
-    const isWhite = cy > MINT.HOOD_Y || inCord(cx, cy, cz);
+    // Hood keeps plain white; everything else takes the print, split
+    // front/back by centroid z-sign. The cords fall into the front
+    // bucket (z > 0) and take the print by the same projective mapping
+    // as the chest — art on the strings (fix round 2, fix-list item 3).
+    const isWhite = cy > MINT.HOOD_Y;
     const dst = isWhite ? out.white : (cz >= 0 ? out.front : out.back);
     const isFront = dst === out.front;
     for (const i of ids) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       dst.p.push(x, y, z);
       dst.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+      // Interior lining: every print triangle is also emitted into the
+      // plain-white BackSide lining, so the inside of the shell reads
+      // as pale fabric instead of smeared art (fix round 2).
+      if (!isWhite) {
+        out.lining.p.push(x, y, z);
+        out.lining.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+      }
       if (isWhite) {
         dst.uv.push(uv0.getX(i), uv0.getY(i));
       } else {
@@ -399,15 +428,16 @@ function remapMint(geometry) {
     }
   }
   const meshes = [];
-  for (const [key, mat] of [['front', printMatFront], ['back', printMatBack], ['white', whiteMat]]) {
+  for (const [key, mat] of [['front', printMatFront], ['back', printMatBack], ['white', whiteMat], ['lining', liningMat]]) {
     const d = out[key];
     if (!d.p.length) continue;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv, 2));
+    if (d.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv, 2));
     const m = new THREE.Mesh(g, mat);
-    m.castShadow = true;
+    m.castShadow = key !== 'lining'; // the lining is coplanar with the
+    // print; letting it cast would duplicate the shadow.
     meshes.push(m);
   }
   return meshes;
@@ -427,9 +457,24 @@ new GLTFLoader().load('white-hoodie.glb', (gltf) => {
   hoodie.position.y = MINT.LIFT;
   scene.add(hoodie);
   statusEl.textContent = '';
+  // Below test view: put the camera under the hem looking straight up
+  // into the shell opening, spin off (setSpin is hoisted; the loader
+  // callback runs after the module evaluated).
+  if (belowMode) {
+    setSpin(false);
+    const r = camera.position.distanceTo(controls.target);
+    const theta = controls.maxPolarAngle; // ~160 deg, as low as allowed
+    camera.position.set(
+      controls.target.x + r * Math.sin(theta) * Math.sin(0),
+      controls.target.y + r * Math.cos(theta),
+      controls.target.z + r * Math.sin(theta) * Math.cos(0)
+    );
+    controls.update();
+  }
   // Snap mode: signal the screenshot driver once the model is in; the
   // textures finish loading on their own and the driver waits extra.
   if (snapMode) setTimeout(() => { window.__SNAP_READY__ = true; }, 1200);
+  setTimeout(() => { window.__VIEWER_READY__ = true; }, 1200);
 }, undefined, (err) => {
   statusEl.textContent = 'Could not load the hoodie model. Check the connection and reload.';
   console.error(err);
@@ -505,6 +550,15 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   controls.update();
 });
 
+// Below test view: hide the UI so the hem shot is clean (dark page
+// background kept — the interior is judged against it, as in the live
+// viewer). Default view is untouched.
+if (belowMode) {
+  for (const id of ['panel', 'status', 'credit']) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  }
+}
 // Snap mode: hide every UI element and the dark page background so the
 // still is just the hoodie on white. Default view is untouched.
 if (snapMode) {
@@ -522,10 +576,34 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+// FPS-aware spin (fix round 2): OrbitControls rotates a FIXED angle per
+// update() call, assuming 60 fps — so a throttled browser (backgrounded
+// tab, weak device, SwiftShader) turns slower in wall-clock time even
+// though the speed value is right. That is what the ?v=3 check saw
+// ("spin works but very slow"): the speed was not the cause, the frame
+// rate was. Scale autoRotateSpeed by 60/fps (EMA) so the turn holds
+// ~20 s/orbit whatever the frame rate; capped so a near-frozen tab
+// cannot jump the camera. At a real 60 fps this changes nothing.
+const clock = new THREE.Clock();
+let fpsEMA = 60;
 function animate() {
   requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (dt > 0) {
+    const fps = 1 / dt;
+    fpsEMA = fpsEMA * 0.9 + fps * 0.1;
+    controls.autoRotateSpeed = 3.0 * THREE.MathUtils.clamp(60 / fpsEMA, 1, 12);
+  }
   controls.update();
   renderer.render(scene, camera);
+  // Debug readout for the verification drivers (azimuth/polar in
+  // radians, fps EMA, live speed). No UI, no cost.
+  window.__VIEWER_DEBUG__ = {
+    azimuth: controls.getAzimuthalAngle(),
+    polar: controls.getPolarAngle(),
+    fps: fpsEMA,
+    autoRotateSpeed: controls.autoRotateSpeed,
+  };
 }
 animate();
 </script>
