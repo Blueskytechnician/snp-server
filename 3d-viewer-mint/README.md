@@ -7,6 +7,56 @@
 (e.g. `python3 -m http.server` in this folder). Opening the file directly
 with `file://` will NOT work — the browser blocks loading the model that way.
 
+## Fix round — after the ?v=1 live check (Dec 9)
+
+The first build was browser-checked live Dec 9, 12:07–12:30. It rendered,
+the buttons held, the hood interior was light, and there were no discs at
+normal angles — but the check found six flaws, and this build fixes all
+six. **The software rasterizer's claims are not trusted here**: it called
+the first build "centred" and "no black blob" while the live eye saw the
+opposite, three times running. Everything below is measured on the real
+print file and the real GLB, plus a headless three.js check of the spin
+mechanism — and the live visual check is still owed (no headless WebGL
+in this workspace).
+
+| # | Live flaw (?v=1) | Cause (measured) | Fix in this build |
+|---|---|---|---|
+| 1 | Figure off-centre RIGHT, both sides; head right of centreline, blank white left chest | uC = 0.448 is the centre of the figure's BODY (feet/legs mass-u 0.448), not the head. The figure leans: head at u 0.540–0.565. The rasterizer measured the whole-panel ink bbox (u 0.123–0.878, centre 0.50), contaminated by the panel's black border strips — not the figure | Re-centred on the HEAD (uC = 0.55) and scaled to 50% (see below) |
+| 2 | Drawstrings cross the FACE (left: hair/hat, right: face) | Head landed 0.16 raw right of centreline; face centre was at x +0.197, right cord at +0.097 | Figure at 50% about the head centre: face skin clears cords by 0.030, face+hair by 0.013, hat dome by 0.011 (cord inner edges ±0.080). Outermost hair/brim tips still grazed (0.018–0.037) — full tip clearance needs 37% scale, not recommended |
+| 3 | Jagged pale-blue/grey sawtooth along both cords and the neckline/shoulder seam | The model's own diffuse is BLUE-GREY (mean RGB 196,204,212; 97.6% of pixels B>R+10) and its material is metallic (metallicFactor 1.0). The white mesh used that material, so the per-triangle classification boundary showed blue-grey against the print's pure white | White parts now use a fresh plain-white material (metalness 0, no map) — boundary is white-on-white, invisible. Cord boxes tightened to hug the tubes (x ±0.075–0.12) |
+| 4 | Auto-spin DEAD (70+ s, still front-on, toggle on) | NOT the controls code: verified headless against three r160 (120 updates at speed 2.5 rotate the camera 27°, update() fires no 'start' events) and the code is identical to the vinish viewer, which turns. The old code latched autoRotate OFF on the first drag/Front/Back tap ('start' → setSpin(false)) and nothing ever turned it back on | Spin is now a preference (spinWanted) that survives drags: a drag only pauses it, it resumes 2.5 s after release. Front/Back still switch it off so a snapped view holds. Speed bumped 2.5 → 3.0 (20 s/orbit) |
+| 5 | Black void looking straight up into hem/cuffs | The shell IS watertight (0 welded boundary edges, verified) — but the hem/cuffs are open rings into a hollow interior, and the interior bottom dome (up to y −0.683) faces away from every light, so its underside read black. Single-sided material + dark hemisphere ground | Print + white materials now double-sided; hemisphere ground lifted 0x2a241f → 0x8f8a83; gentle uplight added below (0.5, warm) |
+| 6 | (kept) Light hood interior, no discs at normal angles, buttons holding, hat clear of rim, upright art, spin/zoom, credit line | — | All kept. Hat top now y 0.195, clearance to front rim 0.447, back rim 0.466 |
+
+### New art-fit numbers (measured, supersede the table below)
+
+- uC = 0.55 (head centre: face skin u 0.52–0.61 centre 0.565; face+hair
+  u 0.49–0.63; hat dome u 0.47–0.62 centre 0.545; head hair+brim
+  u 0.413–0.667 centre 0.540). Back mirror is now about uC = 0.55
+  (`2×uC − uFront`); the old `1 − uFront` would shift the back figure
+  left by 0.085 raw.
+- Scale 50%: uSpan 0.848, vSpan 0.933 (ratio 0.909 = 2048/2253,
+  undistorted). Figure spans y +0.195 (hat top) to −0.504 (feet),
+  centred on the panel (yC −0.15): 46% of the panel height, dark ink
+  16% of the chest width. Half the first build's size — the price of
+  clearing the face on this wide-chest model.
+- Cord clearance (cord inner edges x ±0.080, centres ±0.097): face skin
+  +0.030 / +0.053, face+hair +0.013 / +0.028, hat dome +0.011 / +0.022
+  (right / left). Hair/brim tips crossed by 0.018 (right) / 0.037 (left).
+
+### Claims from the first build that the live check disproved
+
+- "Figure centred on the chest" (README table + page note) — wrong:
+  the head was 0.16 raw right. Corrected above.
+- "Closed shell — no open hems/cuffs to close" — true as topology (0
+  welded boundary edges), false as a visual claim: the hem/cuffs are
+  open rings and the underside read as a black void. Corrected above.
+- "Hood + cords keep the model's own UVs and material: plain white
+  fabric, exactly as the model ships" — wrong: the model's material is
+  blue-grey and metallic, and it drew the sawtooth. Now plain white.
+- The "Art fit" table below is the FIRST build's numbers (hat top
+  0.566, clearance 0.076/0.095) — superseded by the numbers above.
+
 ## What it is
 
 The same viewer as `../3d-viewer/` (real 3D spin, drag/touch, zoom,
@@ -28,6 +78,9 @@ three as whole problem classes — see EVAL.md in
 evaluation. In short: deep-bodied as delivered (depth/width 0.524 vs 0.483
 for the reshaped vinish), sleeves hanging straight at the sides, hood up
 behind the neck, and a closed watertight shell (0 welded boundary edges).
+Caveat (fix round): "closed" is topology — the hem/cuffs are still open
+rings into a hollow interior, and the underside read as a black void from
+below until the materials went double-sided with an uplight.
 
 ## What changed vs the vinish viewer
 
@@ -47,34 +100,43 @@ behind the neck, and a closed watertight shell (0 welded boundary edges).
   remapping is out. At load time every triangle is classified by its
   centroid (all thresholds in the model's own units):
   - hood (centroid y > 0.65) and drawstrings (two bounding boxes,
-    x ∈ ±[0.07, 0.12], y ∈ [0.05, 0.75], z ∈ [0.15, 0.38] — measured:
-    427/396 verts inside them) keep the model's own UVs and material:
-    plain white fabric, exactly as the model ships;
+    x ∈ ±[0.075, 0.12], y ∈ [0.05, 0.75], z ∈ [0.15, 0.38] — cord
+    centres x ±0.097, z ~0.35) use a fresh PLAIN-WHITE material (no map,
+    metalness 0, double-sided). Fix round: the first build kept the
+    model's own material, but that material is blue-grey and metallic
+    and it drew the sawtooth — see the fix-round section above;
   - everything else takes the print, split front/back by centroid
     z-sign, mapped from the vertex position exactly like the live viewer
     (u across the width, v down the height, clamped into the white panel
     u 0.137–0.869, v 0.045–0.822).
   - sleeves (|x| > 0.45) get the print wrapped around them, the same as
-    the live viewer; the figure's ink only spans x ±0.37, so the sleeves
-    show white panel. The kangaroo pocket gets the print by position,
-    which is correct for all-over print.
+    the live viewer; the figure's dark ink spans x −0.12..+0.10, so the
+    sleeves show white panel. The kangaroo pocket gets the print by
+    position, which is correct for all-over print.
 - **Back-mirror fix.** The live viewer mirrors the back with `1 − uFront`,
-  which mirrors about u 0.5 — but the figure's ink is centred at u 0.448,
-  so the live back figure sits shifted right by 2×(0.5−0.448)×uSpan
-  (0.073 units on vinish, 0.177 raw here). This preview mirrors about the
-  figure's centre instead (`2×uC − uFront`), so the figure is centred on
-  both sides; the white-panel shift that causes is invisible. The live
-  viewer was NOT changed — it still carries the ~0.073 shift, flagged
-  here for a separate call.
+  which mirrors about u 0.5 — but the figure's head is centred at u 0.55,
+  so the live back figure sits shifted left by 2×(0.5−0.55)×uSpan
+  (0.073 units on vinish, 0.085 raw here). This preview mirrors about the
+  head's centre instead (`2×uC − uFront`, uC = 0.55), so the head is
+  centred on both sides; the white-panel shift that causes is invisible.
+  The live viewer was NOT changed — it still carries the ~0.073 shift,
+  flagged here for a separate call. (First build used uC = 0.448, the
+  body's centre — that was the off-centre bug; see the fix-round section.)
 - **Kept from the live viewer:** drag/touch spin, zoom, auto-rotate
-  2.5 (≈24 s/orbit — the round-5 speed), Front/Back/Reset buttons that
-  snap the CAMERA with momentum flush (round-4 fix, so Back holds),
-  the round-5 light studio floor (10×10 radial-gradient cyclorama, no
-  horizon line), the round-5 key light (0.5, 2.2, 1.0 — shadows fall
-  straight down under the garment), the low warm fill, the capped
-  0.55 bottom gradient, and the honest on-page note (updated for Mint).
+  (now 3.0, ≈20 s/orbit, with idle-resume — a drag only pauses it and it
+  picks back up 2.5 s after release; see the fix-round section),
+  Front/Back/Reset buttons that snap the CAMERA with momentum flush
+  (round-4 fix, so Back holds), the round-5 light studio floor (10×10
+  radial-gradient cyclorama, no horizon line), the round-5 key light
+  (0.5, 2.2, 1.0 — shadows fall straight down under the garment), the
+  low warm fill, the capped 0.55 bottom gradient, and the honest on-page
+  note (updated for Mint).
 
 ## Art fit — measured, not guessed
+
+**Superseded:** this table is the FIRST build's numbers (uC = 0.448, hat
+top 0.566). The live check disproved its centring claim; the current
+numbers are in the fix-round section above.
 
 Rim heights by ray-cast on the real file: front rim y 0.642, back rim
 y 0.661 (raw units). The print is sized so the hat top sits at y 0.566
@@ -110,13 +172,12 @@ and the real print textures):
 
 ## What the software check cannot confirm — needs the live look
 
-- **Bottom cap dome from a low angle.** The interior bottom domes up to
-  y −0.683 raw (world 0.152), hidden inside the closed shell. From the
-  low-angle software view the only dark thing under the hem is a thin
-  correctly-shaded line: 28 of 446 under-hem pixels below brightness 30,
-  all with normals pointing straight down (the hem band's underside) —
-  a shadow line, not a disc, and no black blob is visible in the render.
-  But "reads as white fabric" needs a real eye at a low angle.
+- **Bottom cap dome from a low angle — CONFIRMED LIVE, then fixed.**
+  The ?v=1 check saw a black void looking straight up into the hem/cuffs
+  (the interior dome's underside, unlit and single-sided). Fix round:
+  print + white materials double-sided, hemisphere ground lifted to
+  mid-grey, uplight added below. Still needs the live low-angle look to
+  confirm it now reads as white fabric.
 - **Light hood interior.** The single material cannot be darkened for the
   interior (no second material in this build). The software render shows
   it light grey-white, which matches Mint's own preview renders — but
