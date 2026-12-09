@@ -612,8 +612,10 @@ window.addEventListener('resize', () => {
 // cannot jump the camera. At a real 60 fps this changes nothing.
 const clock = new THREE.Clock();
 let fpsEMA = 60;
+let frameCount = 0; // fix round 2: true animate rate, for the spin probe
 function animate() {
   requestAnimationFrame(animate);
+  frameCount++;
   const dt = Math.min(clock.getDelta(), 0.1);
   if (dt > 0) {
     const fps = 1 / dt;
@@ -633,6 +635,7 @@ function animate() {
     spinWanted: spinWanted,
     spinStartCount: spinStartCount,
     spinEndCount: spinEndCount,
+    frameCount: frameCount,
   };
 }
 animate();
