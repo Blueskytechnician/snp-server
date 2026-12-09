@@ -1,0 +1,17 @@
+3D viewer credits — Mint model preview
+=====================================
+
+3D hoodie model
+  "White Hoodie" by Mint (https://mint.gg/free-3d-models/white-hoodie)
+  Licensed CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+  Free for commercial use, no attribution required — credited here anyway
+  as the model source. Model retextured for this preview (original white
+  fabric replaced with the Shadow Sentinel print on the torso); no reshape
+  applied — the model is deep-bodied as delivered.
+
+Artwork
+  Shadow Sentinel all-over-print files, Sketch N Print (Christopher).
+  Front/back print files are used as the viewer textures.
+
+Libraries (CDN, not shipped)
+  three.js r160 (MIT license) via jsDelivr — import map in index.html.
