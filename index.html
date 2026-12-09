@@ -821,6 +821,19 @@
         .hidden { display: none !important; }
         .fade-up { opacity: 0; transform: translateY(20px); }
 
+        @media (max-width: 720px) {
+            .header { padding: 0 1rem; height: 56px; }
+            .logo { font-size: 1.15rem; letter-spacing: 2px; white-space: nowrap; flex-shrink: 0; }
+            .logo .logo-icon { width: 28px; height: 28px; font-size: 0.75rem; }
+            .nav-links { gap: 0.9rem; }
+            .nav-links a { font-size: 0.7rem; }
+            .cart-btn { padding: 6px 10px; flex-shrink: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .nav-links { display: none; }
+        }
+
         @media (max-width: 600px) {
             .product-grid { grid-template-columns: 1fr; }
             .card-image { height: 280px; }
@@ -831,7 +844,7 @@
 <body>
     <!-- Snipcart -->
     <script async src="https://cdn.snipcart.com/themes/v3.4.1/default/snipcart.js"></script>
-    <div id="snipcart" data-config-modal-style="side" data-api-key="ZGIzZmIyYjYtOWE3ZC00OWIzLWI3YTMtMTcxNTIyOTNjY2MzNjM5MjY3NTk2NTgxOTk1NzY5" data-currency="USD"></div>
+    <div id="snipcart" data-config-modal-style="side" data-api-key="MDA1MmYzMmQtZjlmNi00NTE0LWI1NjYtYTk2OGIyZDhjOTkwNjM5MjY3NTk2NTgxOTk1NzY5" data-currency="USD"></div>
 
     <!-- Snipcart Order Validation: Hidden product definitions -->
     <!-- Snipcart crawls this page to validate cart items at checkout -->
