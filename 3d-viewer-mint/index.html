@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shadow Sentinel Hoodie — 3D Spin Preview (Mint model) | Sketch N Print</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #141210; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #eee; }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; touch-action: none; }
+  #panel {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    /* Round 5: the old gradient (0.82 black) sat over exactly the screen
+       rows where the cuffs, hem and floor live (rows ~800-1000 of 1000),
+       so it multiplied everything there to near-black — the key-light
+       shadows under the cuffs read as black discs, the lower sleeve gaps
+       as black wedges, the floor as fading to black. Capped at 0.55 so
+       the bottom of the screen stays grey, not black; the text still has
+       a dark backing where it sits. */
+    background: linear-gradient(transparent, rgba(0,0,0,.55) 35%);
+    pointer-events: none;
+  }
+  #panel h1 { margin: 0 0 2px; font-size: 19px; letter-spacing: .4px; }
+  #panel .sub { margin: 0 0 10px; font-size: 13px; color: #bbb; }
+  #panel .sub b { color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; pointer-events: auto; }
+  button {
+    appearance: none; border: 1px solid #555; background: rgba(255,255,255,.08);
+    color: #fff; font: 600 14px/1 Inter, system-ui, sans-serif;
+    padding: 11px 16px; border-radius: 999px; cursor: pointer;
+  }
+  button:active { background: rgba(255,255,255,.2); }
+  button.on { background: #fff; color: #111; border-color: #fff; }
+  #note {
+    margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: #aaa;
+    max-width: 560px; pointer-events: auto;
+  }
+  #status {
+    position: absolute; top: 12px; left: 0; right: 0; text-align: center;
+    font-size: 13px; color: #bbb; pointer-events: none;
+  }
+  #credit {
+    position: absolute; top: 12px; right: 12px; font-size: 10px; color: #777;
+    text-align: right; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="status">Loading hoodie…</div>
+  <div id="credit">3D model “White Hoodie” by Mint (mint.gg),<br>CC0 1.0, retextured — no reshape needed</div>
+  <div id="panel">
+    <h1>Shadow Sentinel Hoodie</h1>
+    <p class="sub">All-over print &middot; <b>$59.99</b> &middot; drag to spin &middot; pinch or scroll to zoom</p>
+    <div class="row">
+      <button id="btn-spin" class="on" type="button">⟳ Spinning</button>
+      <button id="btn-front" type="button">Front</button>
+      <button id="btn-back" type="button">Back</button>
+      <button id="btn-reset" type="button">Reset view</button>
+    </div>
+    <p id="note">3D preview — Mint model test. This hoodie is a different 3D model from
+      the one in the main viewer: it is already deep-bodied and worn-shaped
+      as delivered, so nothing here is reshaped, and its shell is closed —
+      no caps, no patches, no centre-back slit. The Shadow Sentinel artwork
+      is sized to the visible chest panel, so the whole figure — hat
+      included — sits clear of the hood opening, front and back. The hood
+      is the plain base fabric, its interior reads light like the real
+      thing, and the sleeves and sides show the artwork wrapped around as
+      far as it reaches — not the exact sleeve/panel prints — so treat this
+      as a spin-around preview of the design, not a print proof. The
+      finished garment is all-over print on every panel.</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const statusEl = document.getElementById('status');
+const container = document.getElementById('app');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  statusEl.textContent = 'This browser cannot show 3D (WebGL unavailable).';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141210);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 20);
+camera.position.set(0, 0.62, 1.75);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.52, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 0.7;
+controls.maxDistance = 3.2;
+controls.minPolarAngle = 0.35;
+controls.maxPolarAngle = Math.PI - 0.35;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 2.5; // round 5: r160 source says 2.0 = 30 s/orbit
+// at 60 fps; 1.0 was 60 s/orbit (6 deg/s) and read as nearly stationary on
+// the ?v=8 check. 2.5 = 24 s/orbit. (That slowness may also be cloud-browser
+// rAF throttling and the featureless white back, where rotation is nearly
+// invisible — the speed is the part we can fix.)
+
+// Lighting: soft key + fill + rim so the graphite art reads on all sides.
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a241f, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 1.75);
+key.position.set(0.5, 2.2, 1.0); // round 5: was (1.2, 2.0, 1.5) — that angled
+// key threw each sleeve's shadow sideways onto the floor beside the cuff,
+// where it read as a black disc (see the floor note below). More overhead,
+// the shadows fall almost straight down and tuck under the garment.
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -0.8; key.shadow.camera.right = 0.8;
+key.shadow.camera.top = 1.2; key.shadow.camera.bottom = -0.2;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 6;
+key.shadow.bias = -0.002;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
+fill.position.set(-1.5, 0.8, -0.5);
+scene.add(fill);
+// Low warm fill from the front-left (round 3): the inner side of the
+// right sleeve faces away from both the key and the fill, so it fell to
+// near-black and read as a hollow black crescent. This lifts the
+// shadowed inner sleeves without washing the print.
+const fill2 = new THREE.DirectionalLight(0xfff2e0, 0.35);
+fill2.position.set(-1.2, 0.6, 1.4);
+scene.add(fill2);
+
+// Light studio floor (round 4, reworked round 5): the old invisible
+// ShadowMaterial plane left the ground under the garment the same
+// near-black as the page background, so the real gaps — under the hem,
+// between sleeve and torso — read as black discs and slits. A visible
+// mid-grey floor gives those gaps a floor to show, and the key light's
+// shadow falls on it as a soft grey shadow. This replaces the
+// ShadowMaterial plane, so the shadow is the light's own.
+// Round 5: the 6x6 floor's far edge sat at screen row ~60% — a hard
+// straight horizon line against the dark page background (worse in side
+// views, where it cut diagonally) — and its warm #8f8a83 read beige.
+// Now 10x10 with a canvas radial gradient: neutral light grey in the
+// middle (full light out to ~2.2 units, covering the garment and its
+// shadow), fading smoothly to the page background #141210 by the edge,
+// so there is no horizon line at all — the floor melts into the backdrop
+// like a studio cyclorama. The gradient is the texture (map), so the
+// floor still receives the key light's shadow in the light zone.
+function makeFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  grad.addColorStop(0.0, '#8f8f8f');
+  grad.addColorStop(0.22, '#8f8f8f');
+  grad.addColorStop(0.5, '#141210');
+  grad.addColorStop(1.0, '#141210');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(10, 10),
+  new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 1.0, metalness: 0 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const texLoader = new THREE.TextureLoader();
+function loadPrint(url) {
+  const t = texLoader.load(url);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const frontTex = loadPrint('textures/shadow-sentinel-hoodie-front.jpg');
+const backTex  = loadPrint('textures/shadow-sentinel-hoodie-back.jpg');
+// NOTE: for Shadow Sentinel the hoodie front/back print files are byte-identical,
+// so frontTex and backTex show the same artwork — exactly like the real garment.
+
+const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0 });
+const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0 });
+
+/**
+ * Mint White Hoodie — position-based UV remap (Dec 9, see EVAL.md in the
+ * candidates folder and README.md here).
+ *
+ * The Mint model is ONE mesh under ONE material (no named parts), with a
+ * proper 0–1 unwrap (411 islands, no clean front/back panel island), so
+ * island remapping is out and everything is classified by 3D position at
+ * load time. All numbers below are in the model's own units (as delivered,
+ * 1.904 m tall) — the group is scaled ×0.51 afterwards, so the mapping
+ * constants never need converting.
+ *
+ * What the numbers are (measured on the real file by ray-cast):
+ * - SCALE 0.51: delivered height 1.904 m -> 0.971 in the viewer, matching
+ *   the live viewer's framing. LIFT 0.5004 puts the hem bottom (y -0.9419)
+ *   at y 0.02 in world space, on the studio floor like the live viewer.
+ * - No wornShape(): Mint is already deep-bodied (depth/width 0.524 vs
+ *   0.483 for the reshaped vinish model) with sleeves hanging straight —
+ *   the vinish shaping is keyed to vinish's proportions and must NOT be
+ *   applied here.
+ * - No caps: the shell is a closed watertight solid (0 welded boundary
+ *   edges), so there are no open hems/cuffs to close and no centre-back
+ *   slit to patch. That whole problem class is gone.
+ * - Art fit: front rim y 0.642, back rim y 0.661 (measured). The print is
+ *   sized so the hat top sits at y 0.566 and the feet at y -0.88 —
+ *   clearance 0.076 front, 0.095 back, the same margin round 3 used on
+ *   the vinish model. The figure is undistorted (uSpan/vSpan = 2048/2253,
+ *   the texture's pixel aspect). UVs are clamped into the white panel
+ *   (u 0.137..0.869, v 0.045..0.822) so nothing samples the print file's
+ *   black letterbox bars.
+ * - Hood (centroid y > 0.65) and drawstrings (two thin tubes, bounding
+ *   boxes below — measured: 427/396 verts inside them) keep the model's
+ *   own UVs and material: plain white fabric, exactly as the model ships.
+ *   The sleeves (|x| > 0.45) get the print wrapped around them, the same
+ *   as the live viewer; the figure's ink only spans x ±0.37, so the
+ *   sleeves show white panel.
+ * - The kangaroo pocket gets the print by position, which is correct for
+ *   all-over print.
+ */
+const MINT = {
+  SCALE: 0.51,
+  LIFT: 0.5004,
+  HOOD_Y: 0.65,
+  SLEEVE_X: 0.45,
+  CORDS: [
+    { x0: 0.07, x1: 0.12, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
+    { x0: -0.12, x1: -0.07, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
+  ],
+  INK_V_LO: 0.043, INK_V_HI: 0.817,
+  ART_Y_LO: -0.88, ART_Y_HI: 0.566,
+};
+
+/**
+ * De-index one geometry, classify every triangle by its centroid, and
+ * build three meshes: front print, back print, and white (hood + cords,
+ * kept on the model's own UVs/material). The print halves are mapped from
+ * the vertex position so the print file's white art panel lands on the
+ * garment silhouette (u across the width, v down the height) — the same
+ * projective mapping the live viewer uses, re-keyed for Mint's geometry.
+ */
+function remapMint(geometry, whiteMat) {
+  geometry.computeBoundingBox();
+  const bb = geometry.boundingBox;
+  const pos = geometry.attributes.position;
+  const nor = geometry.attributes.normal;
+  const uv0 = geometry.attributes.uv;
+  const idx = geometry.index;
+  const triCount = idx ? idx.count / 3 : pos.count / 3;
+  const out = {
+    front: { p: [], n: [], uv: [] },
+    back: { p: [], n: [], uv: [] },
+    white: { p: [], n: [], uv: [] },
+  };
+  const xC = (bb.min.x + bb.max.x) / 2; // garment is symmetric about x ~ 0
+  const vSpan = (MINT.ART_Y_HI - MINT.ART_Y_LO) / (MINT.INK_V_HI - MINT.INK_V_LO);
+  const vC = (MINT.INK_V_HI + MINT.INK_V_LO) / 2;
+  const yC = (MINT.ART_Y_HI + MINT.ART_Y_LO) / 2;
+  const uC = 0.448; // ink centre in texture space (measured on the real file)
+  const uSpan = vSpan * (2048 / 2253);
+  const inCord = (x, y, z) => MINT.CORDS.some(b =>
+    x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && z >= b.z0 && z <= b.z1);
+  for (let t = 0; t < triCount; t++) {
+    const ids = idx
+      ? [idx.getX(t * 3), idx.getX(t * 3 + 1), idx.getX(t * 3 + 2)]
+      : [t * 3, t * 3 + 1, t * 3 + 2];
+    const cx = (pos.getX(ids[0]) + pos.getX(ids[1]) + pos.getX(ids[2])) / 3;
+    const cy = (pos.getY(ids[0]) + pos.getY(ids[1]) + pos.getY(ids[2])) / 3;
+    const cz = (pos.getZ(ids[0]) + pos.getZ(ids[1]) + pos.getZ(ids[2])) / 3;
+    // Hood and cords keep the model's own fabric; everything else takes
+    // the print, split front/back by centroid z-sign.
+    const isWhite = cy > MINT.HOOD_Y || inCord(cx, cy, cz);
+    const dst = isWhite ? out.white : (cz >= 0 ? out.front : out.back);
+    const isFront = dst === out.front;
+    for (const i of ids) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      dst.p.push(x, y, z);
+      dst.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+      if (isWhite) {
+        dst.uv.push(uv0.getX(i), uv0.getY(i));
+      } else {
+        // u: front reads left-to-right as seen from the front; the back
+        // half is mirrored so it reads correctly from behind — but the
+        // mirror is about the FIGURE's centre (uC = 0.448), not about
+        // u 0.5: 1-uFront would shift the whole figure right by
+        // 2*(0.5-uC)*uSpan = 0.177 raw units on the back. 2*uC-uFront
+        // keeps the figure centred on both sides; the white panel shift
+        // it causes is invisible. (The live vinish viewer uses 1-uFront
+        // and carries the same shift, ~0.073 units there — flagged, not
+        // fixed here; this preview is the only file touched.)
+        const uFront = uC + (x - xC) / uSpan;
+        const uRaw = isFront ? uFront : 2 * uC - uFront;
+        const u = THREE.MathUtils.clamp(uRaw, 0.137, 0.869);
+        const v = THREE.MathUtils.clamp(vC + (y - yC) / vSpan, 0.045, 0.822);
+        dst.uv.push(u, v);
+      }
+    }
+  }
+  const meshes = [];
+  for (const [key, mat] of [['front', printMatFront], ['back', printMatBack], ['white', whiteMat]]) {
+    const d = out[key];
+    if (!d.p.length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv, 2));
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = true;
+    meshes.push(m);
+  }
+  return meshes;
+}
+
+let hoodie = null;
+new GLTFLoader().load('white-hoodie.glb', (gltf) => {
+  hoodie = new THREE.Group();
+  gltf.scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    for (const m of remapMint(obj.geometry, mat)) hoodie.add(m);
+  });
+  // Scale + lift: delivered 1.904 m tall, hem bottom at y -0.9419.
+  // ×0.51 -> 0.971 tall (same framing as the live viewer); lift 0.5004
+  // puts the hem at y 0.02 in world space, on the studio floor.
+  hoodie.scale.setScalar(MINT.SCALE);
+  hoodie.position.y = MINT.LIFT;
+  scene.add(hoodie);
+  statusEl.textContent = '';
+}, undefined, (err) => {
+  statusEl.textContent = 'Could not load the hoodie model. Check the connection and reload.';
+  console.error(err);
+});
+
+// Buttons: spin toggle, front/back snap, reset.
+const spinBtn = document.getElementById('btn-spin');
+function setSpin(on) {
+  controls.autoRotate = on;
+  spinBtn.classList.toggle('on', on);
+  spinBtn.textContent = on ? '⟳ Spinning' : '⟳ Spin';
+}
+spinBtn.addEventListener('click', () => setSpin(!controls.autoRotate));
+controls.addEventListener('start', () => { if (controls.autoRotate) setSpin(false); });
+// Round 4: Front/Back used to rotate the MODEL toward a target yaw while the
+// camera kept its own damping momentum — after a big drag the leftover
+// momentum (OrbitControls decays sphericalDelta by 0.92/frame, so it keeps
+// swinging the camera for 1–2 s) carried the view back around to the front,
+// so Back would not hold. Now the buttons snap the CAMERA to the requested
+// azimuth (front = 0, back = π), keeping the user's zoom height and radius,
+// and first flush the momentum: one update() with damping off applies the
+// remainder once and zeroes it (three r160 OrbitControls source), so the snap
+// lands exactly and stays put. The model itself never rotates now.
+function flushMomentum() {
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+}
+function snapCamera(azimuth) {
+  setSpin(false);
+  flushMomentum();
+  const off = new THREE.Vector3().subVectors(camera.position, controls.target);
+  const r = Math.max(off.length(), 0.5);
+  const horiz = Math.sqrt(Math.max(r * r - off.y * off.y, 0.01));
+  camera.position.set(
+    controls.target.x + horiz * Math.sin(azimuth),
+    controls.target.y + off.y,
+    controls.target.z + horiz * Math.cos(azimuth)
+  );
+  controls.update();
+}
+document.getElementById('btn-front').addEventListener('click', () => snapCamera(0));
+document.getElementById('btn-back').addEventListener('click', () => snapCamera(Math.PI));
+document.getElementById('btn-reset').addEventListener('click', () => {
+  setSpin(true);
+  flushMomentum();
+  camera.position.set(0, 0.62, 1.75);
+  controls.target.set(0, 0.52, 0);
+  controls.update();
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
