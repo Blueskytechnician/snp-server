@@ -55,12 +55,14 @@
       <button id="btn-reset" type="button">Reset view</button>
     </div>
     <p id="note">3D preview — the hoodie is shaped as if worn, with a filled-out chest,
-      fuller sleeves with a slight elbow bend and the hood sitting back; no
-      model inside. The Shadow Sentinel artwork is placed on the front and
-      back as printed. The hood is the plain base fabric and the sleeves and
-      sides show the artwork wrapped around as far as it reaches — not the
-      exact sleeve/panel prints — so treat this as a spin-around preview of
-      the design, not a print proof. The finished garment is all-over print
+      fuller sleeves with a slight elbow bend and the hood sitting upright;
+      no model inside. The Shadow Sentinel artwork is sized to the visible
+      chest panel, so the whole figure — hat included — sits clear of the
+      hood opening, front and back. The hood is the plain base fabric, its
+      dark interior is the lining in shadow, and the sleeves and sides show
+      the artwork wrapped around as far as it reaches — not the exact
+      sleeve/panel prints — so treat this as a spin-around preview of the
+      design, not a print proof. The finished garment is all-over print
       on every panel.</p>
   </div>
 </div>
@@ -130,11 +132,19 @@ scene.add(key);
 const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
 fill.position.set(-1.5, 0.8, -0.5);
 scene.add(fill);
+// Low warm fill from the front-left (round 3): the inner side of the
+// right sleeve faces away from both the key and the fill, so it fell to
+// near-black and read as a hollow black crescent. This lifts the
+// shadowed inner sleeves without washing the print.
+const fill2 = new THREE.DirectionalLight(0xfff2e0, 0.35);
+fill2.position.set(-1.2, 0.6, 1.4);
+scene.add(fill2);
 
-// Soft ground shadow.
+// Soft ground shadow. Kept faint (round 3: the old 0.28 opacity plus the
+// oversized hem cap read as one solid black disc under the hem).
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(4, 4),
-  new THREE.ShadowMaterial({ opacity: 0.28 })
+  new THREE.ShadowMaterial({ opacity: 0.15 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = 0;
@@ -181,23 +191,37 @@ function splitFrontBack(geometry, matFront, matBack) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       dst.p.push(x, y, z);
       dst.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
-      // The print files carry black letterbox bars around the white art
-      // panel (top 377 rows, bottom 93, sides ~250 px). The old mapping
-      // spread the whole file across the garment, so 17% of the outer
-      // triangles sampled pure black — the hood dome (a black spike over
-      // the hat), the outer sleeves and the hem. Clamp UVs into the white
-      // panel (u 0.137..0.869, v 0.050..0.822, measured on the real files);
-      // the figure's ink (u 0.229..0.668, v 0.068..0.814) sits well inside,
-      // so the figure does not move — only the bars turn white.
-      // v is also stretched 1/0.93 so the art sits ~7% lower and the hat
-      // clears the hood; the feet stay at the hem.
-      // u: front reads left-to-right as seen from the front; the back half is
-      // mirrored when viewed from behind, so its u is flipped to read correctly.
-      const uRaw = isFront
-        ? (x - bb.min.x) / w
-        : 1 - (x - bb.min.x) / w;
+      // Art placement (round 3, measured Dec 9 — the round-2 panel clamp
+      // did NOT fix the spike, because the spike was never the black bars:
+      // it is geometry. The visible chest panel ends at the hood opening's
+      // lower edge — y 0.66 at centre front (the neck edge), 0.695 at
+      // centre back — while the old mapping put the hat top at y 0.736,
+      // i.e. painted on the hood opening itself, so the dark lining (and
+      // the model's narrow centre-back slit) showed through the hat's
+      // crown. The print is now scaled down and lowered so the whole
+      // figure fits on the chest: hat top y 0.63, feet y 0.03. Clearance:
+      // front rim 0.66 - hat 0.63 = 0.03; back panel top 0.695 - hat
+      // 0.63 = 0.065. The scale keeps the figure undistorted (uSpan/vSpan
+      // = 2048/2253, the texture's pixel aspect). UVs are still clamped
+      // into the white panel (u 0.137..0.869, v 0.045..0.822, measured on
+      // the real files); the v floor is 0.045 (panel bottom is 0.042) so
+      // the feet are not clipped. Figure ink extent (measured on the real
+      // file): u 0.228..0.668, v 0.043..0.817.
+      // u: front reads left-to-right as seen from the front; the back half
+      // is mirrored when viewed from behind, so its u is flipped to read
+      // correctly.
+      const INK_V_LO = 0.043, INK_V_HI = 0.817;
+      const ART_Y_LO = 0.03, ART_Y_HI = 0.63;
+      const vSpan = (ART_Y_HI - ART_Y_LO) / (INK_V_HI - INK_V_LO);
+      const vC = (INK_V_HI + INK_V_LO) / 2;
+      const yC = (ART_Y_HI + ART_Y_LO) / 2;
+      const uC = 0.448;
+      const xC = bb.min.x + uC * w;
+      const uSpan = vSpan * (2048 / 2253);
+      const uFront = uC + (x - xC) / uSpan;
+      const uRaw = isFront ? uFront : 1 - uFront;
       const u = THREE.MathUtils.clamp(uRaw, 0.137, 0.869);
-      const v = THREE.MathUtils.clamp(((y - bb.min.y) / h) / 0.93, 0.050, 0.822);
+      const v = THREE.MathUtils.clamp(vC + (y - yC) / vSpan, 0.045, 0.822);
       dst.uv.push(u, v);
     }
   }
@@ -285,9 +309,10 @@ function smoothstep01(a, b, x) {
  * after so the new curves shade. Measured on the real geometry: chest depth
  * 0.25 -> ~0.41 (depth/width 0.50 -> 0.78) with the deepest point at the
  * chest and a touch less at the waist and hem; sleeves bend ~28 mm forward
- * below the elbow and taper toward the cuff; hood dome tipped back ~15 deg
- * about its base, top moving back ~28 mm. The print mapping runs after
- * this, so the art stays upright and in place.
+ * below the elbow and taper toward the cuff; hood dome tipped back ~9 deg
+ * about its base (round 3: 15 deg pushed the dome's back rim down onto the
+ * artwork — see the art-placement note in splitFrontBack). The print
+ * mapping runs after this, so the art stays upright and in place.
  */
 function wornShape(geometry) {
   const pos = geometry.attributes.position;
@@ -344,14 +369,17 @@ function wornShape(geometry) {
     // 3. Hood tip-back — the dome leans back on its base (a real rotation,
     // not just a shove) so the front rim rises and moves behind the chest
     // plane, clearing the top of the artwork the way a resting hood sits.
-    // The old pure -z shift barely moved the rim, which sits close to the
-    // pivot height. The weight is confined to the narrow hood dome (not the
+    // Round 3: 15 deg tipped the dome's back lower edge DOWN (its back rim
+    // fell from ~0.70 to ~0.65), working against the art clearance on the
+    // back. 9 deg keeps the hood upright like the ghost-mannequin
+    // reference and leaves the back rim at ~0.67, clear of the hat top
+    // (0.63). The weight is confined to the narrow hood dome (not the
     // upper back or shoulders) and the front rim gets a small lift as well.
     const hw = smoothstep01(0.62, 0.72, y) * (1 - smoothstep01(0.03, 0.09, z))
              * (1 - smoothstep01(0.13, 0.20, ax));
     if (hw > 0) {
       const zPre = z;
-      const th = -0.26 * hw;
+      const th = -0.15 * hw;
       const c = Math.cos(th), s = Math.sin(th);
       const dy = y - 0.62, dz = z - 0;
       const y2 = 0.62 + dy * c - dz * s;
@@ -414,14 +442,21 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
     }
   });
   // Close the open cuff and hem ends so they read as shaded fabric inside
-  // the garment, not black holes. Positions measured on the reshaped
-  // geometry: cuff openings centre (±0.37, 0.05, +0.04), hem opening an
-  // ellipse x ±0.21 by z ±0.14 at y≈0. The discs are a touch wider than the
-  // openings so their edges tuck behind the surrounding fabric.
-  hoodie.add(makeCap(0.084, new THREE.Vector3(0.37, 0.05, 0.04), -0.02, 1));
-  hoodie.add(makeCap(0.084, new THREE.Vector3(-0.37, 0.05, 0.04), -0.02, 1));
-  hoodie.add(makeCap(0.22, new THREE.Vector3(0, 0.02, 0), 0.03, 0.64));
-  hoodie.position.y = 0;
+  // the garment, not black holes. Positions and sizes measured on the
+  // reshaped geometry (round 3): cuff openings are ellipses x ±0.091 by
+  // z ±0.067 around (±0.37, 0.05, +0.04); the hem rim is x ±0.212 by
+  // z ±0.135 at y 0.003, and the tube just above it is x ±0.211 by
+  // z ±0.164. The old caps were WIDER than the openings (cuff r 0.084
+  // vs rim 0.071; hem r 0.22 vs rim 0.212), so they stuck out past the
+  // silhouette and read as flat black discs. These sit strictly INSIDE
+  // each opening with ~12 mm of margin, so they read as shaded interior.
+  hoodie.add(makeCap(0.078, new THREE.Vector3(0.37, 0.06, 0.04), -0.015, 0.705));
+  hoodie.add(makeCap(0.078, new THREE.Vector3(-0.37, 0.06, 0.04), -0.015, 0.705));
+  hoodie.add(makeCap(0.20, new THREE.Vector3(0, 0.03, 0), 0.02, 0.70));
+  // Lift the garment a touch off the ground plane so the hem is not
+  // coplanar with its own shadow (round 3: the old hem cap plus the
+  // ground shadow read as one black disc under the hem).
+  hoodie.position.y = 0.02;
   scene.add(hoodie);
   statusEl.textContent = '';
 }, undefined, (err) => {
