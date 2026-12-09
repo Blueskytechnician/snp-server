@@ -55,11 +55,13 @@
       <button id="btn-reset" type="button">Reset view</button>
     </div>
     <p id="note">3D preview — the hoodie is shaped as if worn, with a filled-out chest,
-      fuller sleeves and the hood sitting back; no model inside. The Shadow Sentinel
-      artwork is placed on the front and back exactly as printed. Sleeves, sides and
-      hood show the artwork wrapped around from the front/back prints, not the exact
-      sleeve/panel prints, so treat this as a spin-around preview of the design, not
-      a print proof. The finished garment is all-over print on every panel.</p>
+      fuller sleeves with a slight elbow bend and the hood sitting back; no
+      model inside. The Shadow Sentinel artwork is placed on the front and
+      back as printed. The hood is the plain base fabric and the sleeves and
+      sides show the artwork wrapped around as far as it reaches — not the
+      exact sleeve/panel prints — so treat this as a spin-around preview of
+      the design, not a print proof. The finished garment is all-over print
+      on every panel.</p>
   </div>
 </div>
 
@@ -153,9 +155,11 @@ const backTex  = loadPrint('textures/shadow-sentinel-hoodie-back.jpg');
 
 /**
  * Split one indexed geometry into front/back meshes by triangle centroid Z,
- * re-mapping UVs from the vertex position so the full print file lands on the
- * garment silhouette (u across the width, v down the height). The model's own
- * UVs are tiled fabric coordinates (u up to 35) and cannot take the print.
+ * re-mapping UVs from the vertex position so the print file's white art panel
+ * lands on the garment silhouette (u across the width, v down the height).
+ * The model's own UVs are tiled fabric coordinates (u up to 35) and cannot
+ * take the print. UVs are clamped into the panel (see below) because the
+ * print file carries black letterbox bars around the panel.
  */
 function splitFrontBack(geometry, matFront, matBack) {
   geometry.computeBoundingBox();
@@ -177,14 +181,24 @@ function splitFrontBack(geometry, matFront, matBack) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       dst.p.push(x, y, z);
       dst.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
-      // v: garment top (max y) -> image top (v=1 with flipY). The old code used
-      // 1 - (y-min)/h, which put the figure upside down on the garment.
+      // The print files carry black letterbox bars around the white art
+      // panel (top 377 rows, bottom 93, sides ~250 px). The old mapping
+      // spread the whole file across the garment, so 17% of the outer
+      // triangles sampled pure black — the hood dome (a black spike over
+      // the hat), the outer sleeves and the hem. Clamp UVs into the white
+      // panel (u 0.137..0.869, v 0.050..0.822, measured on the real files);
+      // the figure's ink (u 0.229..0.668, v 0.068..0.814) sits well inside,
+      // so the figure does not move — only the bars turn white.
+      // v is also stretched 1/0.93 so the art sits ~7% lower and the hat
+      // clears the hood; the feet stay at the hem.
       // u: front reads left-to-right as seen from the front; the back half is
       // mirrored when viewed from behind, so its u is flipped to read correctly.
-      const u = isFront
-        ? THREE.MathUtils.clamp((x - bb.min.x) / w, 0, 1)
-        : THREE.MathUtils.clamp(1 - (x - bb.min.x) / w, 0, 1);
-      dst.uv.push(u, THREE.MathUtils.clamp((y - bb.min.y) / h, 0, 1));
+      const uRaw = isFront
+        ? (x - bb.min.x) / w
+        : 1 - (x - bb.min.x) / w;
+      const u = THREE.MathUtils.clamp(uRaw, 0.137, 0.869);
+      const v = THREE.MathUtils.clamp(((y - bb.min.y) / h) / 0.93, 0.050, 0.822);
+      dst.uv.push(u, v);
     }
   }
   const meshes = [];
@@ -227,6 +241,32 @@ function groupMesh(geometry, group, material) {
 const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0 });
 const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0 });
 
+// Material for the caps that close the cuff and hem openings: dark warm
+// grey, like fabric in shadow — not a black hole, not a pale slab.
+const capMat = new THREE.MeshStandardMaterial({ color: 0x35302b, roughness: 1.0, metalness: 0, side: THREE.DoubleSide });
+
+/**
+ * A slightly domed disc that closes an opening (cuff, hem) from the inside.
+ * radius covers the opening with a little overlap so the edge tucks behind
+ * the surrounding fabric; dome sags (+Y) or hangs (-Y) so it reads as cloth,
+ * not a lid. Positioned in model space; add to the hoodie group so it spins.
+ */
+function makeCap(radius, center, dome, scaleZ) {
+  const g = new THREE.CircleGeometry(radius, 40);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i);
+    const r2 = (x * x + y * y) / (radius * radius);
+    p.setZ(i, dome * (1 - r2));
+  }
+  g.rotateX(-Math.PI / 2); // lie flat, dome along +Y
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, capMat);
+  m.position.copy(center);
+  if (scaleZ !== 1) m.scale.set(1, 1, scaleZ);
+  return m;
+}
+
 function smoothstep01(a, b, x) {
   const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
@@ -243,9 +283,11 @@ function smoothstep01(a, b, x) {
  * cuffs and neck stay exactly where they were. Applied to every part (outer,
  * lining, ribs, cords) so the shells stay aligned; normals are recomputed
  * after so the new curves shade. Measured on the real geometry: chest depth
- * 0.25 -> 0.33 (depth/width 0.50 -> 0.66), sleeve depth 0.16 -> 0.18 with the
- * cuff tucked from x 0.47 to 0.41, hood front edge back 0.043 -> 0.030.
- * The print mapping runs after this, so the art stays upright and in place.
+ * 0.25 -> ~0.41 (depth/width 0.50 -> 0.78) with the deepest point at the
+ * chest and a touch less at the waist and hem; sleeves bend ~28 mm forward
+ * below the elbow and taper toward the cuff; hood dome tipped back ~15 deg
+ * about its base, top moving back ~28 mm. The print mapping runs after
+ * this, so the art stays upright and in place.
  */
 function wornShape(geometry) {
   const pos = geometry.attributes.position;
@@ -254,13 +296,17 @@ function wornShape(geometry) {
     const ax = Math.abs(ox);
     let x = ox, y = oy, z = oz;
 
-    // 1. Torso fullness — chest/waist, fading out at the hem and shoulders.
-    const tw = smoothstep01(0.0, 0.15, y) * (1 - smoothstep01(0.55, 0.70, y))
+    // 1. Torso fullness — a shaped profile, not a straight tube: fullest at
+    // the chest, a touch less at the waist and hem, fading out at the
+    // shoulders so the neck line stays put. The crown is bigger now so the
+    // front and back read as curves from the side instead of flat boards.
+    const tw = smoothstep01(0.0, 0.10, y) * (1 - smoothstep01(0.60, 0.75, y))
              * (1 - smoothstep01(0.24, 0.30, ax));
     if (tw > 0) {
+      const depthF = 0.20 + 0.10 * smoothstep01(0.15, 0.40, y);
       const zc = -0.005;
-      z = zc + (z - zc) * (1 + 0.22 * tw);
-      const crown = 0.012 * tw * Math.cos((x / 0.25) * Math.PI / 2) ** 2;
+      z = zc + (z - zc) * (1 + depthF * tw);
+      const crown = 0.026 * tw * Math.cos((x / 0.25) * Math.PI / 2) ** 2;
       z += (z >= zc ? crown : -crown);
     }
 
@@ -277,10 +323,13 @@ function wornShape(geometry) {
       let t = ((x - px) * dx + (y - py) * dy + (z - pz) * dz) / len2;
       t = THREE.MathUtils.clamp(t, 0, 1);
       const qx = px + t * dx, qy = py + t * dy, qz = pz + t * dz;
-      const k = 1 + 0.16 * sw;
+      const k = 1 + (0.16 - 0.06 * t) * sw; // fuller at the shoulder, tapering to the cuff
       let ix = qx + (x - qx) * k;
       let iy = qy + (y - qy) * k;
       let iz = qz + (z - qz) * k;
+      // Elbow bend: the forearm angles gently forward below the elbow,
+      // the way a hanging arm does, instead of a straight tube.
+      iz += 0.028 * smoothstep01(0.38, 0.10, iy);
       // Rotate about the shoulder pivot toward the body.
       const a = -0.105 * s * sw;
       const ca = Math.cos(a), sa = Math.sin(a);
@@ -292,8 +341,25 @@ function wornShape(geometry) {
       z += sw * (iz - z);
     }
 
-    // 3. Hood tip-back — dome leans back a touch so it clears the art's hat.
-    z -= 0.025 * smoothstep01(0.72, 0.95, y);
+    // 3. Hood tip-back — the dome leans back on its base (a real rotation,
+    // not just a shove) so the front rim rises and moves behind the chest
+    // plane, clearing the top of the artwork the way a resting hood sits.
+    // The old pure -z shift barely moved the rim, which sits close to the
+    // pivot height. The weight is confined to the narrow hood dome (not the
+    // upper back or shoulders) and the front rim gets a small lift as well.
+    const hw = smoothstep01(0.62, 0.72, y) * (1 - smoothstep01(0.03, 0.09, z))
+             * (1 - smoothstep01(0.13, 0.20, ax));
+    if (hw > 0) {
+      const zPre = z;
+      const th = -0.26 * hw;
+      const c = Math.cos(th), s = Math.sin(th);
+      const dy = y - 0.62, dz = z - 0;
+      const y2 = 0.62 + dy * c - dz * s;
+      const z2 = 0 + dy * s + dz * c;
+      y = y2;
+      z = z2;
+      y += 0.03 * hw * smoothstep01(0.0, 0.06, zPre);
+    }
 
     pos.setXYZ(i, x, y, z);
   }
@@ -314,9 +380,12 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
     for (const gr of groups) {
       const mat = mats[gr.materialIndex] || mats[0];
       // Deepen the lining so the hood opening and interior read as shadow,
-      // the way a worn hoodie does. Once only — the material is shared.
+      // the way a worn hoodie does, and render both sides so looking into
+      // an opening never shows through to a void. Once only — the material
+      // is shared.
       if (mat.name === 'Fleece_Grey_In' && !mat.userData.wornDarkened) {
-        mat.color.multiplyScalar(0.55);
+        mat.color.multiplyScalar(0.42);
+        mat.side = THREE.DoubleSide;
         mat.userData.wornDarkened = true;
       }
       if (mat.name === 'Fleece_Grey') {
@@ -344,6 +413,14 @@ new GLTFLoader().load('hoodie.glb', (gltf) => {
       }
     }
   });
+  // Close the open cuff and hem ends so they read as shaded fabric inside
+  // the garment, not black holes. Positions measured on the reshaped
+  // geometry: cuff openings centre (±0.37, 0.05, +0.04), hem opening an
+  // ellipse x ±0.21 by z ±0.14 at y≈0. The discs are a touch wider than the
+  // openings so their edges tuck behind the surrounding fabric.
+  hoodie.add(makeCap(0.084, new THREE.Vector3(0.37, 0.05, 0.04), -0.02, 1));
+  hoodie.add(makeCap(0.084, new THREE.Vector3(-0.37, 0.05, 0.04), -0.02, 1));
+  hoodie.add(makeCap(0.22, new THREE.Vector3(0, 0.02, 0), 0.03, 0.64));
   hoodie.position.y = 0;
   scene.add(hoodie);
   statusEl.textContent = '';
