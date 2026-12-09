@@ -501,6 +501,9 @@ new GLTFLoader().load('white-hoodie.glb', (gltf) => {
 
 // Buttons: spin toggle, front/back snap, reset.
 const spinBtn = document.getElementById('btn-spin');
+// Spin diagnostics (fix round 2): count how often the controls fire
+// start/end, so a dead or stalled spin can be traced to its cause.
+let spinStartCount = 0, spinEndCount = 0;
 // Spin state (fix round): spinWanted is the toggle's preference
 // ("Spinning" on the button); controls.autoRotate is the live state, which
 // pauses while the user is dragging and resumes a moment after they let
@@ -527,8 +530,9 @@ function setSpin(on) {
   spinBtn.textContent = on ? '⟳ Spinning' : '⟳ Spin';
 }
 spinBtn.addEventListener('click', () => setSpin(!spinWanted));
-controls.addEventListener('start', () => { controls.autoRotate = false; });
+controls.addEventListener('start', () => { spinStartCount++; controls.autoRotate = false; });
 controls.addEventListener('end', () => {
+  spinEndCount++;
   clearTimeout(resumeTimer);
   resumeTimer = setTimeout(() => { if (spinWanted) controls.autoRotate = true; }, 2500);
 });
@@ -622,6 +626,10 @@ function animate() {
     polar: controls.getPolarAngle(),
     fps: fpsEMA,
     autoRotateSpeed: controls.autoRotateSpeed,
+    autoRotate: controls.autoRotate,
+    spinWanted: spinWanted,
+    spinStartCount: spinStartCount,
+    spinEndCount: spinEndCount,
   };
 }
 animate();
