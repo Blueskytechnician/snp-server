@@ -64,14 +64,14 @@
     <p id="note">3D preview — Mint model test. This hoodie is a different 3D model from
       the one in the main viewer: it is already deep-bodied and worn-shaped
       as delivered, so nothing here is reshaped, and its shell is closed —
-      no caps, no patches, no centre-back slit. The Shadow Sentinel artwork
-      is sized to the visible chest panel, so the whole figure — hat
-      included — sits clear of the hood opening, front and back. The hood
-      is the plain base fabric, its interior reads light like the real
-      thing, and the sleeves and sides show the artwork wrapped around as
-      far as it reaches — not the exact sleeve/panel prints — so treat this
-      as a spin-around preview of the design, not a print proof. The
-      finished garment is all-over print on every panel.</p>
+      no caps, no patches, no centre-back slit. The Shadow Sentinel figure
+      is centred on the head and sized so the face and hat sit clear of the
+      drawstrings. The hood is the plain base fabric, its interior reads
+      light like the real thing, and the sleeves and sides show the artwork
+      wrapped around as far as it reaches — not the exact sleeve/panel
+      prints — so treat this as a spin-around preview of the design, not a
+      print proof. The finished garment is all-over print on every panel.
+      Spinning picks back up a couple of seconds after you let go of a drag.</p>
   </div>
 </div>
 
@@ -124,14 +124,16 @@ controls.maxDistance = 3.2;
 controls.minPolarAngle = 0.35;
 controls.maxPolarAngle = Math.PI - 0.35;
 controls.autoRotate = true;
-controls.autoRotateSpeed = 2.5; // round 5: r160 source says 2.0 = 30 s/orbit
-// at 60 fps; 1.0 was 60 s/orbit (6 deg/s) and read as nearly stationary on
-// the ?v=8 check. 2.5 = 24 s/orbit. (That slowness may also be cloud-browser
-// rAF throttling and the featureless white back, where rotation is nearly
-// invisible — the speed is the part we can fix.)
+controls.autoRotateSpeed = 3.0; // fix round: was 2.5 = 24 s/orbit at
+// 60 fps. The speed was NOT the cause of the dead spin (see the setSpin
+// note below — the code was verified headless and rotates fine); this is
+// a small bump to 20 s/orbit so the turn reads clearly even when the
+// cloud browser throttles rAF.
 
 // Lighting: soft key + fill + rim so the graphite art reads on all sides.
-scene.add(new THREE.HemisphereLight(0xffffff, 0x2a241f, 0.9));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8a83, 0.9)); // fix round:
+// ground was dark brown 0x2a241f — the only light reaching the hem/cuff
+// undersides — so they read black from underneath. Mid-grey lifts them.
 const key = new THREE.DirectionalLight(0xffffff, 1.75);
 key.position.set(0.5, 2.2, 1.0); // round 5: was (1.2, 2.0, 1.5) — that angled
 // key threw each sleeve's shadow sideways onto the floor beside the cuff,
@@ -154,6 +156,16 @@ scene.add(fill);
 const fill2 = new THREE.DirectionalLight(0xfff2e0, 0.35);
 fill2.position.set(-1.2, 0.6, 1.4);
 scene.add(fill2);
+// Gentle uplight (fix round): the hem/cuff interiors and the bottom dome's
+// underside face away from the key and both fills, so with only the
+// hemisphere's ground to light them they read as a black void from directly
+// underneath (?v=1 check). This dim warm light from below lifts them to
+// white fabric. castShadow stays off so it throws no shadow upward; it
+// cannot light the floor's top (faces away) or wash the print (it only
+// reaches downward-facing surfaces).
+const upLight = new THREE.DirectionalLight(0xfff2e0, 0.5);
+upLight.position.set(0.3, -1, 0.6);
+scene.add(upLight);
 
 // Light studio floor (round 4, reworked round 5): the old invisible
 // ShadowMaterial plane left the ground under the garment the same
@@ -207,8 +219,17 @@ const backTex  = loadPrint('textures/shadow-sentinel-hoodie-back.jpg');
 // NOTE: for Shadow Sentinel the hoodie front/back print files are byte-identical,
 // so frontTex and backTex show the same artwork — exactly like the real garment.
 
-const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0 });
-const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0 });
+const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+// Plain white for hood + cords (fix round): the model's own material
+// carries a blue-grey photographic diffuse (mean RGB 196,204,212;
+// 97.6% of pixels B>R+10) and metallicFactor 1.0 — that is what drew the
+// pale-blue/grey sawtooth along the cords and neckline in the ?v=1
+// check. A fresh plain-white material makes the classification boundary
+// white-on-white (invisible) and stops the metallic 1.0 darkening the
+// hood interior. Double-sided so the hem/cuff interiors render instead
+// of reading as a black void from underneath.
+const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
 
 /**
  * Mint White Hoodie — position-based UV remap (Dec 9, see EVAL.md in the
@@ -230,21 +251,56 @@ const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness:
  *   the vinish shaping is keyed to vinish's proportions and must NOT be
  *   applied here.
  * - No caps: the shell is a closed watertight solid (0 welded boundary
- *   edges), so there are no open hems/cuffs to close and no centre-back
- *   slit to patch. That whole problem class is gone.
- * - Art fit: front rim y 0.642, back rim y 0.661 (measured). The print is
- *   sized so the hat top sits at y 0.566 and the feet at y -0.88 —
- *   clearance 0.076 front, 0.095 back, the same margin round 3 used on
- *   the vinish model. The figure is undistorted (uSpan/vSpan = 2048/2253,
- *   the texture's pixel aspect). UVs are clamped into the white panel
- *   (u 0.137..0.869, v 0.045..0.822) so nothing samples the print file's
- *   black letterbox bars.
+ *   edges, verified) — but that is TOPOLOGY, not what you see: the hem
+ *   and cuffs are still open rings into a hollow interior, and the
+ *   interior bottom domes up to y -0.683 with its underside facing away
+ *   from every light, so the ?v=1 live check saw a black void looking
+ *   straight up. The fix is double-sided materials + a lifted
+ *   hemisphere ground + an uplight (see the lighting section), not caps.
+ * - Art fit — FIX ROUND (Dec 9, after the ?v=1 live check): the first
+ *   build centred the figure on uC = 0.448, which is the centre of the
+ *   figure's BODY (feet/legs mass-u 0.448 at the bottom) — but the figure
+ *   LEANS: the head sits at u 0.540-0.565, so the head landed 0.16 raw
+ *   right of the centreline and the right cord crossed the face. Measured
+ *   on the real print file (2048x2253, panel cols 252-1799, rows
+ *   377-2159, edge strips excluded): face skin u 0.52-0.61 (centre
+ *   0.565), face+hair u 0.49-0.63, hat dome u 0.47-0.62 (centre 0.545),
+ *   head (hair+brim) u 0.413-0.667 (centre 0.540). The software
+ *   rasterizer's "symmetric ink" claim measured the whole-panel ink bbox
+ *   (u 0.123-0.878, centre 0.50) — contaminated by the panel's own black
+ *   border strips — not the figure; that is why it called the first
+ *   build centred while the live eye saw the head right of the line.
+ *   The figure is now centred on the HEAD (uC = 0.55, splitting the
+ *   head-bbox centre 0.540 and the face centre 0.565) and scaled to 50%
+ *   (uSpan 0.848, vSpan 0.933, undistorted) so the face and the hat dome
+ *   clear both cords: face skin clears by 0.030 raw, face+hair by 0.013,
+ *   hat dome by 0.011 (cord inner edges at x +/-0.080, centres +/-0.097).
+ *   The outermost hair/brim tips are still crossed by the cords (by
+ *   0.018-0.037) — the head is 0.216 raw wide at full scale and the cord
+ *   gap is only 0.160, so full tip clearance would need 37% scale
+ *   (figure 34% of the panel), which would misrepresent the all-over
+ *   print; cords grazing the outer hair/brim tips is the same as the
+ *   live vinish viewer. The figure is centred vertically on the panel
+ *   (yC -0.15): hat top y 0.195, feet y -0.505, clearance to the front
+ *   rim 0.447, back rim 0.466. The figure now spans 46% of the panel
+ *   height and its dark ink 16% of the chest width — half its first-build
+ *   size, which is the price of clearing the face on this wide-chest
+ *   model. UVs are clamped into the white panel (u 0.137..0.869,
+ *   v 0.045..0.822) so nothing samples the print file's black
+ *   letterbox bars.
  * - Hood (centroid y > 0.65) and drawstrings (two thin tubes, bounding
- *   boxes below — measured: 427/396 verts inside them) keep the model's
- *   own UVs and material: plain white fabric, exactly as the model ships.
+ *   boxes below — cord centres x +/-0.097, z ~0.35) keep plain white:
+ *   the model's own diffuse texture is blue-grey (mean RGB 196,204,212)
+ *   and its material is metallic (metallicFactor 1.0), so the first
+ *   build's white mesh — which used the model's own material — showed a
+ *   pale-blue/grey jagged edge where the per-triangle classification
+ *   boundary cut through the cords and the neckline. The white parts now
+ *   use a fresh plain-white material (see whiteMat above), so the
+ *   boundary is white-on-white and invisible. The cord boxes are
+ *   tightened to hug the tubes (x +/-0.075..0.12).
  *   The sleeves (|x| > 0.45) get the print wrapped around them, the same
- *   as the live viewer; the figure's ink only spans x ±0.37, so the
- *   sleeves show white panel.
+ *   as the live viewer; the figure's dark ink spans x -0.12..+0.10, so
+ *   the sleeves show white panel.
  * - The kangaroo pocket gets the print by position, which is correct for
  *   all-over print.
  */
@@ -254,11 +310,11 @@ const MINT = {
   HOOD_Y: 0.65,
   SLEEVE_X: 0.45,
   CORDS: [
-    { x0: 0.07, x1: 0.12, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
-    { x0: -0.12, x1: -0.07, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
+    { x0: 0.075, x1: 0.12, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
+    { x0: -0.12, x1: -0.075, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
   ],
   INK_V_LO: 0.043, INK_V_HI: 0.817,
-  ART_Y_LO: -0.88, ART_Y_HI: 0.566,
+  ART_Y_LO: -0.511, ART_Y_HI: 0.211,
 };
 
 /**
@@ -269,7 +325,7 @@ const MINT = {
  * garment silhouette (u across the width, v down the height) — the same
  * projective mapping the live viewer uses, re-keyed for Mint's geometry.
  */
-function remapMint(geometry, whiteMat) {
+function remapMint(geometry) {
   geometry.computeBoundingBox();
   const bb = geometry.boundingBox;
   const pos = geometry.attributes.position;
@@ -286,7 +342,9 @@ function remapMint(geometry, whiteMat) {
   const vSpan = (MINT.ART_Y_HI - MINT.ART_Y_LO) / (MINT.INK_V_HI - MINT.INK_V_LO);
   const vC = (MINT.INK_V_HI + MINT.INK_V_LO) / 2;
   const yC = (MINT.ART_Y_HI + MINT.ART_Y_LO) / 2;
-  const uC = 0.448; // ink centre in texture space (measured on the real file)
+  const uC = 0.55; // HEAD centre in texture space (measured on the real
+  // file — see the header comment). The old 0.448 was the body's centre
+  // (feet/legs mass-u), not the head's; it put the head 0.16 raw right.
   const uSpan = vSpan * (2048 / 2253);
   const inCord = (x, y, z) => MINT.CORDS.some(b =>
     x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && z >= b.z0 && z <= b.z1);
@@ -311,10 +369,10 @@ function remapMint(geometry, whiteMat) {
       } else {
         // u: front reads left-to-right as seen from the front; the back
         // half is mirrored so it reads correctly from behind — but the
-        // mirror is about the FIGURE's centre (uC = 0.448), not about
-        // u 0.5: 1-uFront would shift the whole figure right by
-        // 2*(0.5-uC)*uSpan = 0.177 raw units on the back. 2*uC-uFront
-        // keeps the figure centred on both sides; the white panel shift
+        // mirror is about the HEAD's centre (uC = 0.55), not about
+        // u 0.5: 1-uFront would shift the whole figure left by
+        // 2*(0.5-uC)*uSpan = 0.085 raw units on the back. 2*uC-uFront
+        // keeps the head centred on both sides; the white panel shift
         // it causes is invisible. (The live vinish viewer uses 1-uFront
         // and carries the same shift, ~0.073 units there — flagged, not
         // fixed here; this preview is the only file touched.)
@@ -346,8 +404,7 @@ new GLTFLoader().load('white-hoodie.glb', (gltf) => {
   hoodie = new THREE.Group();
   gltf.scene.traverse((obj) => {
     if (!obj.isMesh) return;
-    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-    for (const m of remapMint(obj.geometry, mat)) hoodie.add(m);
+    for (const m of remapMint(obj.geometry)) hoodie.add(m);
   });
   // Scale + lift: delivered 1.904 m tall, hem bottom at y -0.9419.
   // ×0.51 -> 0.971 tall (same framing as the live viewer); lift 0.5004
@@ -363,13 +420,37 @@ new GLTFLoader().load('white-hoodie.glb', (gltf) => {
 
 // Buttons: spin toggle, front/back snap, reset.
 const spinBtn = document.getElementById('btn-spin');
+// Spin state (fix round): spinWanted is the toggle's preference
+// ("Spinning" on the button); controls.autoRotate is the live state, which
+// pauses while the user is dragging and resumes a moment after they let
+// go. The ?v=1 live check found the spin DEAD (70+ s, still front-on):
+// the controls code itself is correct — verified headless against three
+// r160 (120 updates at speed 2.5 rotate the camera 27 degrees, update()
+// fires no 'start' events, autoRotate stays true) and it is identical to
+// the live vinish viewer, which does turn — but the old code latched
+// autoRotate OFF the first time the user dragged or tapped Front/Back
+// ('start' -> setSpin(false)) and nothing ever turned it back on, so
+// after any interaction the spin stayed dead. Now a drag only PAUSES it;
+// it resumes 2.5 s after the pointer lifts, as long as the toggle is on.
+// Front/Back still switch it off outright (setSpin(false)) so a snapped
+// view holds; Reset switches it back on. If the live check still shows
+// zero turn with the toggle on and no interaction, the cause is the cloud
+// browser throttling rAF for a backgrounded tab, not this code.
+let spinWanted = true;
+let resumeTimer = null;
 function setSpin(on) {
+  spinWanted = on;
   controls.autoRotate = on;
+  if (!on) { clearTimeout(resumeTimer); resumeTimer = null; }
   spinBtn.classList.toggle('on', on);
   spinBtn.textContent = on ? '⟳ Spinning' : '⟳ Spin';
 }
-spinBtn.addEventListener('click', () => setSpin(!controls.autoRotate));
-controls.addEventListener('start', () => { if (controls.autoRotate) setSpin(false); });
+spinBtn.addEventListener('click', () => setSpin(!spinWanted));
+controls.addEventListener('start', () => { controls.autoRotate = false; });
+controls.addEventListener('end', () => {
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(() => { if (spinWanted) controls.autoRotate = true; }, 2500);
+});
 // Round 4: Front/Back used to rotate the MODEL toward a target yaw while the
 // camera kept its own damping momentum — after a big drag the leftover
 // momentum (OrbitControls decays sphericalDelta by 0.92/frame, so it keeps
