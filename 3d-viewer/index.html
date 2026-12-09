@@ -44,7 +44,7 @@
 <body>
 <div id="app">
   <div id="status">Loading hoodie…</div>
-  <div id="credit">3D model “Hoodie” by vinish.dev,<br>CC BY 4.0, retextured</div>
+  <div id="credit">3D model “Hoodie” by vinish.dev,<br>CC BY 4.0, retextured &amp; reshaped</div>
   <div id="panel">
     <h1>Shadow Sentinel Hoodie</h1>
     <p class="sub">All-over print &middot; <b>$59.99</b> &middot; drag to spin &middot; pinch or scroll to zoom</p>
@@ -54,10 +54,12 @@
       <button id="btn-back" type="button">Back</button>
       <button id="btn-reset" type="button">Reset view</button>
     </div>
-    <p id="note">3D preview — the Shadow Sentinel artwork is placed on the front and back exactly
-      as printed. Sleeves, sides and hood show the artwork wrapped around from the front/back
-      prints, not the exact sleeve/panel prints, so treat this as a spin-around preview of the
-      design, not a print proof. The finished garment is all-over print on every panel.</p>
+    <p id="note">3D preview — the hoodie is shaped as if worn, with a filled-out chest,
+      fuller sleeves and the hood sitting back; no model inside. The Shadow Sentinel
+      artwork is placed on the front and back exactly as printed. Sleeves, sides and
+      hood show the artwork wrapped around from the front/back prints, not the exact
+      sleeve/panel prints, so treat this as a spin-around preview of the design, not
+      a print proof. The finished garment is all-over print on every panel.</p>
   </div>
 </div>
 
@@ -114,7 +116,7 @@ controls.autoRotateSpeed = 1.0;
 
 // Lighting: soft key + fill + rim so the graphite art reads on all sides.
 scene.add(new THREE.HemisphereLight(0xffffff, 0x2a241f, 0.9));
-const key = new THREE.DirectionalLight(0xffffff, 1.6);
+const key = new THREE.DirectionalLight(0xffffff, 1.75);
 key.position.set(1.2, 2.0, 1.5);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -225,16 +227,98 @@ function groupMesh(geometry, group, material) {
 const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0 });
 const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0 });
 
+function smoothstep01(a, b, x) {
+  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Ghost-mannequin shaping, applied at load time. The vinish hoodie is already
+ * modelled as if worn, but its torso is a shallow slab (0.25 deep on a 0.50
+ * chest, only ~14 mm of crown) and the sleeves are thin splayed tubes, so in
+ * the viewer it read flat and empty. This gives it the filled-out body of a
+ * worn garment — deeper, rounder chest; fuller sleeves hung a little
+ * straighter; hood tipped back a touch so it clears the top of the artwork.
+ * Every move is a smooth falloff, nothing is added or removed, and the hem,
+ * cuffs and neck stay exactly where they were. Applied to every part (outer,
+ * lining, ribs, cords) so the shells stay aligned; normals are recomputed
+ * after so the new curves shade. Measured on the real geometry: chest depth
+ * 0.25 -> 0.33 (depth/width 0.50 -> 0.66), sleeve depth 0.16 -> 0.18 with the
+ * cuff tucked from x 0.47 to 0.41, hood front edge back 0.043 -> 0.030.
+ * The print mapping runs after this, so the art stays upright and in place.
+ */
+function wornShape(geometry) {
+  const pos = geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const ox = pos.getX(i), oy = pos.getY(i), oz = pos.getZ(i);
+    const ax = Math.abs(ox);
+    let x = ox, y = oy, z = oz;
+
+    // 1. Torso fullness — chest/waist, fading out at the hem and shoulders.
+    const tw = smoothstep01(0.0, 0.15, y) * (1 - smoothstep01(0.55, 0.70, y))
+             * (1 - smoothstep01(0.24, 0.30, ax));
+    if (tw > 0) {
+      const zc = -0.005;
+      z = zc + (z - zc) * (1 + 0.22 * tw);
+      const crown = 0.012 * tw * Math.cos((x / 0.25) * Math.PI / 2) ** 2;
+      z += (z >= zc ? crown : -crown);
+    }
+
+    // 2. Sleeves — fuller tubes, hung a little straighter (6 deg in).
+    const sw = smoothstep01(0.24, 0.30, ax) * (1 - smoothstep01(0.60, 0.68, y))
+             * smoothstep01(0.0, 0.06, y);
+    if (sw > 0) {
+      const s = Math.sign(x) || 1;
+      const px = 0.25 * s, py = 0.66, pz = 0.02;
+      const cx = 0.44 * s, cy = 0.02, cz = 0.03;
+      // Closest point on the shoulder -> cuff axis, then inflate around it.
+      const dx = cx - px, dy = cy - py, dz = cz - pz;
+      const len2 = dx * dx + dy * dy + dz * dz;
+      let t = ((x - px) * dx + (y - py) * dy + (z - pz) * dz) / len2;
+      t = THREE.MathUtils.clamp(t, 0, 1);
+      const qx = px + t * dx, qy = py + t * dy, qz = pz + t * dz;
+      const k = 1 + 0.16 * sw;
+      let ix = qx + (x - qx) * k;
+      let iy = qy + (y - qy) * k;
+      let iz = qz + (z - qz) * k;
+      // Rotate about the shoulder pivot toward the body.
+      const a = -0.105 * s * sw;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const rx = ix - px, ry = iy - py;
+      ix = px + rx * ca - ry * sa;
+      iy = py + rx * sa + ry * ca;
+      x += sw * (ix - x);
+      y += sw * (iy - y);
+      z += sw * (iz - z);
+    }
+
+    // 3. Hood tip-back — dome leans back a touch so it clears the art's hat.
+    z -= 0.025 * smoothstep01(0.72, 0.95, y);
+
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+}
+
 let hoodie = null;
 new GLTFLoader().load('hoodie.glb', (gltf) => {
   hoodie = new THREE.Group();
   gltf.scene.traverse((obj) => {
     if (!obj.isMesh) return;
     const geo = obj.geometry;
+    // Worn shaping first, then fresh normals so the new curves shade.
+    wornShape(geo);
+    geo.computeVertexNormals();
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     const groups = geo.groups.length ? geo.groups : [{ start: 0, count: geo.index.count, materialIndex: 0 }];
     for (const gr of groups) {
       const mat = mats[gr.materialIndex] || mats[0];
+      // Deepen the lining so the hood opening and interior read as shadow,
+      // the way a worn hoodie does. Once only — the material is shared.
+      if (mat.name === 'Fleece_Grey_In' && !mat.userData.wornDarkened) {
+        mat.color.multiplyScalar(0.55);
+        mat.userData.wornDarkened = true;
+      }
       if (mat.name === 'Fleece_Grey') {
         // Outer body: extract this group's triangles, then split front/back
         // and re-map UVs onto the print files.
