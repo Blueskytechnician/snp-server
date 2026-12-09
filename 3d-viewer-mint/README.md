@@ -99,6 +99,29 @@ art mapping changed.
   now superseded by this section; the fix-round table's rows 1–2
   describe the ?v=2 build, not this one.
 
+## Fix round 2 — after the ?v=3 live check (Dec 9)
+
+The ?v=3 check passed size/centring/hat/hem/sawtooth but found three
+flaws, all fixed in this build and verified with real WebGL renders
+from the live Pages URL (front view, from-below hem view, spin check).
+
+| # | Live flaw (?v=3) | Cause (measured) | Fix in this build |
+|---|---|---|---|
+| 1 | Drawstrings read as white bars over the figure — the art is on TOP of the cords, not ON them (fix-list item 3) | Cords were classified plain white by bounding box, so they sat white over the print | Cord boxes removed. Cords now fall into the front print bucket (they hang at z 0.15–0.38, in front of the chest) and take the **same projective UVs as the chest behind them**, so each point on a cord samples exactly the texel the chest shows behind it. Verified on the real GLB: 562/562 cord-region triangles in the front bucket, 0 white; live front render pixel samples: the right cord over the dark cap reads mid-grey (137–209) carrying the cap's hatch pattern, vs the cap beside it (57–125) — not white (~240). Cords read slightly lighter than the flat chest because the round tube catches the overhead key light — a natural 3D effect, not a defect. Above y 0.65 cords stay white with the hood (the print there is white panel anyway, so the boundary is invisible) |
+| 2 | Viewed from directly below, heavy vertical black/grey/beige streaking inside the hem | Misdiagnosed at first: the first pass made the print materials FrontSide plus a plain-white BackSide lining — but the shell is watertight, so from below you see the bottom dome's **exterior**, not the interior, and the lining cannot cover it. The streaks are the front print smeared across the dome's curve by the projective UVs | Triangles whose average normal points down (`ny < −0.5`; 1,610 of them — dome + sleeve undersides + hem rim) are classified plain white. The dome is not a printed surface; white reads as pale fabric, like the cuffs. Safety-checked against the real GLB: 0 figure impact (the figure sits on vertical panels); of 287 figure-zone down-facing triangles, 268 are the dome band and 19 are cord undersides (invisible from the front). Below render: dome uniform pale warm-grey, no streaks; art still wraps the outer lower front/back around the rim. The lining from the first pass was kept — it covers the true interior (cuff and pocket insides). New triangle split: white 4,506 / front 8,631 / back 5,303 |
+| 3 | Spin "works but very slow" — ~0.3°/s, effectively dead | NOT the speed value. OrbitControls r160 rotates a FIXED angle per `update()` when called with no argument, so the wall-clock turn is proportional to the frame rate — and SwiftShader renders this scene at ~1 fps in the cloud browser (the frame counter proved it: 7–9 frames in 8 s). A minimal repro (same controls setup, trivial box scene) rotated at 35°/s under the same driver and throttling, so the library, the driver and the environment are fine — the viewer page's heavy scene is what starves the frame rate. The first fix attempt (scaling `autoRotateSpeed` by 60/fpsEMA) could not work: the fps EMA read 21–27 while the true rate was ~1 fps, because frames arrive in bursts and the EMA weights frames, not wall-clock seconds — it under-compensated ~60× | Pass the real elapsed seconds to `controls.update(dt)` — r160's own deltaTime mechanism, which scales the auto-rotation angle by seconds. `autoRotateSpeed` stays a constant 3.0 (20 s/orbit); no speed scaling, no cap. Verified live, throttled ×4 and unthrottled: azimuth moved ~79–81° in 8 s (~10°/s, ramping to ~17°/s steady state as the damping converges over ~12 frames — at 60 fps on a real GPU that's 0.2 s). Before the fix: ~0.3°/s. At ~1 fps the turn is still a slideshow, but it advances at the right speed; on a real GPU this scene renders at 60 fps, where it was always correct |
+
+**Verification tooling added in this round:** `?view=below` test mode
+(camera under the hem at max polar, spin off, UI hidden) for the hem
+check; `?snap=front` kept for store-card stills.
+`window.__VIEWER_DEBUG__` (azimuth, polar, true fps, live speed,
+autoRotate, spinWanted, spin start/end counts, frameCount),
+`window.__VIEWER_READY__`, `window.__CONTROLS__`. The fps in the debug
+readout is now frames / wall-clock seconds since load — the old EMA
+lied (it read 21–27 at ~1 fps), which is what hid the spin root cause
+for a full round. `spin-test.html` (a temporary repro used in the
+diagnosis) was deleted from the repo after the fix.
+
 ## What it is
 
 The same viewer as `../3d-viewer/` (real 3D spin, drag/touch, zoom,
@@ -141,12 +164,17 @@ below until the materials went double-sided with an uplight.
   unwrap (411 islands, no clean front/back panel island), so island
   remapping is out. At load time every triangle is classified by its
   centroid (all thresholds in the model's own units):
-  - hood (centroid y > 0.65) and drawstrings (two bounding boxes,
-    x ∈ ±[0.075, 0.12], y ∈ [0.05, 0.75], z ∈ [0.15, 0.38] — cord
-    centres x ±0.097, z ~0.35) use a fresh PLAIN-WHITE material (no map,
+  - hood (centroid y > 0.65) uses a fresh PLAIN-WHITE material (no map,
     metalness 0, double-sided). Fix round: the first build kept the
     model's own material, but that material is blue-grey and metallic
-    and it drew the sawtooth — see the fix-round section above;
+    and it drew the sawtooth — see the fix-round section above.
+    Drawstrings are NOT white any more (fix round 2): the cord boxes
+    were removed, so cords take the front print with the chest's own
+    projective UVs — the art is ON the strings, not on top of them.
+    Triangles whose average normal points down (ny < −0.5 — the bottom
+    dome, sleeve undersides, hem rim) are also plain white (fix round
+    2): the dome is not a printed surface, and the print smeared across
+    it by the projective UVs was the hem-interior streaking;
   - everything else takes the print, split front/back by centroid
     z-sign, mapped from the vertex position exactly like the live viewer
     (u across the width, v down the height, clamped into the white panel
@@ -168,7 +196,9 @@ below until the materials went double-sided with an uplight.
   uC = 0.55, the head's centre — see the fix-round section.)
 - **Kept from the live viewer:** drag/touch spin, zoom, auto-rotate
   (now 3.0, ≈20 s/orbit, with idle-resume — a drag only pauses it and it
-  picks back up 2.5 s after release; see the fix-round section),
+  picks back up 2.5 s after release; see the fix-round section; fix
+  round 2 made the turn time-based by passing real elapsed seconds to
+  `controls.update(dt)`, so it holds ~20 s/orbit at any frame rate),
   Front/Back/Reset buttons that snap the CAMERA with momentum flush
   (round-4 fix, so Back holds), the round-5 light studio floor (10×10
   radial-gradient cyclorama, no horizon line), the round-5 key light
@@ -206,12 +236,15 @@ and the real print textures):
 - Ink world-x range is symmetric after the mirror fix: front
   −0.352..+0.366, back −0.368..+0.351 (raw). No ink on the sleeves
   (|x| > 0.45). Before the fix the back range was −0.189..+0.424.
-- Triangle split: 8,950 front-print / 5,736 back-print / 3,754 white
-  (hood + cords). The front/back asymmetry is the hood: most of it sits
-  behind z 0, so more back triangles go white.
+- Triangle split: 8,631 front-print / 5,303 back-print / 4,506 white
+  (hood + down-facing dome/undersides + cord undersides). Fix round 2
+  moved the dome and sleeve undersides from print to white; the
+  front/back asymmetry is the hood: most of it sits behind z 0, so more
+  back triangles go white.
 - The software renders (front/back/side/low) were eyeballed: figure
-  centred on the chest, hat fully clear of the hood rim, white
-  drawstrings hanging over the figure, hood up with a light interior,
+  centred on the chest, hat fully clear of the hood rim, drawstrings
+  hanging over the figure carrying the print (fix round 2 — they were
+  white in the first build), hood up with a light interior,
   sleeves straight, side profile deep-bodied (no slab), no spike, no
   discs, no slits. The side view shows the print wrapping around the
   side, as the page says.
@@ -222,8 +255,11 @@ and the real print textures):
   The ?v=1 check saw a black void looking straight up into the hem/cuffs
   (the interior dome's underside, unlit and single-sided). Fix round:
   print + white materials double-sided, hemisphere ground lifted to
-  mid-grey, uplight added below. Still needs the live low-angle look to
-  confirm it now reads as white fabric.
+  mid-grey, uplight added below. The ?v=3 check then saw heavy vertical
+  streaking from below — the print smeared across the dome's exterior
+  by the projective UVs — and fix round 2 classified the down-facing
+  dome triangles plain white; the live from-below render now shows a
+  uniform pale warm-grey dome, no streaks.
 - **Light hood interior.** The single material cannot be darkened for the
   interior (no second material in this build). The software render shows
   it light grey-white, which matches Mint's own preview renders — but
@@ -239,10 +275,10 @@ and the real print textures):
   the hem) — the same "very long sleeves" look the live viewer has. It
   is the model's proportion, not a break.
 - **Floor, gradient, buttons, spin speed.** The floor/gradient/button
-  code is identical to the live viewer's round-5 state, but this build
-  has never been rendered in a real browser — the button snap, the
-  cyclorama fade and the 20 s/orbit spin all need the live check, same
-  as any viewer change.
+  code is identical to the live viewer's round-5 state. Fix round 2
+  verified all of it live: button snap, cyclorama fade, and the spin —
+  which is now time-based (`controls.update(dt)`) and holds ~20 s/orbit
+  at any frame rate (see the fix-round-2 section).
 - **No real cloth drape or folds.** Same limit as the live viewer. The
   hood is plain base fabric; sleeves/sides show wrapped art, not the
   exact sleeve/panel prints. Not a print proof.
