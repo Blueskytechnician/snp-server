@@ -65,8 +65,9 @@
       the one in the main viewer: it is already deep-bodied and worn-shaped
       as delivered, so nothing here is reshaped, and its shell is closed —
       no caps, no patches, no centre-back slit. The Shadow Sentinel figure
-      is centred on the head and sized so the face and hat sit clear of the
-      drawstrings. The hood is the plain base fabric, its interior reads
+      is full-size on the chest, centred between the head and the feet,
+      and the drawstrings may cross the face and hair — that's how they
+      hang on the real garment. The hood is the plain base fabric, its interior reads
       light like the real thing, and the sleeves and sides show the artwork
       wrapped around as far as it reaches — not the exact sleeve/panel
       prints — so treat this as a spin-around preview of the design, not a
@@ -257,35 +258,38 @@ const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.
  *   from every light, so the ?v=1 live check saw a black void looking
  *   straight up. The fix is double-sided materials + a lifted
  *   hemisphere ground + an uplight (see the lighting section), not caps.
- * - Art fit — FIX ROUND (Dec 9, after the ?v=1 live check): the first
- *   build centred the figure on uC = 0.448, which is the centre of the
- *   figure's BODY (feet/legs mass-u 0.448 at the bottom) — but the figure
- *   LEANS: the head sits at u 0.540-0.565, so the head landed 0.16 raw
- *   right of the centreline and the right cord crossed the face. Measured
+ * - Art fit — LARGE SIZE RESTORED (Dec 9, Christopher's call after the
+ *   ?v=2 check): the fix round had shrunk the figure to 50% (uSpan 0.848,
+ *   vSpan 0.933) so the face and hat dome cleared the drawstrings — but
+ *   Christopher saw it and said the large first-build size was perfect
+ *   and he doesn't mind the drawstrings. So the first-build scale is
+ *   back (ART_Y -0.88..0.566, uSpan 1.698, vSpan 1.868, undistorted):
+ *   hat top y 0.566, feet y -0.88, clearance to the front rim 0.076,
+ *   back rim 0.095; the figure spans 91% of the panel height (hem
+ *   -0.9419 to front rim 0.642), dark ink ~32% of the chest width.
+ *   Centring is a COMPROMISE (uC = 0.50): the figure LEANS — measured
  *   on the real print file (2048x2253, panel cols 252-1799, rows
- *   377-2159, edge strips excluded): face skin u 0.52-0.61 (centre
- *   0.565), face+hair u 0.49-0.63, hat dome u 0.47-0.62 (centre 0.545),
- *   head (hair+brim) u 0.413-0.667 (centre 0.540). The software
- *   rasterizer's "symmetric ink" claim measured the whole-panel ink bbox
- *   (u 0.123-0.878, centre 0.50) — contaminated by the panel's own black
- *   border strips — not the figure; that is why it called the first
- *   build centred while the live eye saw the head right of the line.
- *   The figure is now centred on the HEAD (uC = 0.55, splitting the
- *   head-bbox centre 0.540 and the face centre 0.565) and scaled to 50%
- *   (uSpan 0.848, vSpan 0.933, undistorted) so the face and the hat dome
- *   clear both cords: face skin clears by 0.030 raw, face+hair by 0.013,
- *   hat dome by 0.011 (cord inner edges at x +/-0.080, centres +/-0.097).
- *   The outermost hair/brim tips are still crossed by the cords (by
- *   0.018-0.037) — the head is 0.216 raw wide at full scale and the cord
- *   gap is only 0.160, so full tip clearance would need 37% scale
- *   (figure 34% of the panel), which would misrepresent the all-over
- *   print; cords grazing the outer hair/brim tips is the same as the
- *   live vinish viewer. The figure is centred vertically on the panel
- *   (yC -0.15): hat top y 0.195, feet y -0.505, clearance to the front
- *   rim 0.447, back rim 0.466. The figure now spans 46% of the panel
- *   height and its dark ink 16% of the chest width — half its first-build
- *   size, which is the price of clearing the face on this wide-chest
- *   model. UVs are clamped into the white panel (u 0.137..0.869,
+ *   377-2159, edge strips excluded), the body's centre (feet/legs
+ *   mass-u) is u 0.448 while the head sits at u 0.540-0.565 (face skin
+ *   0.52-0.61 centre 0.565, face+hair 0.49-0.63, hat dome 0.47-0.62
+ *   centre 0.545, head incl. brim 0.413-0.667 centre 0.540). The first
+ *   build centred on the body (uC 0.448) and the head read 0.16 raw
+ *   right; the fix round centred on the head (uC 0.55) and the feet
+ *   would read left. At uC 0.50 the head sits ~0.09 raw right and the
+ *   feet ~0.09 raw left — each ~0.05 in texture-u off the centreline,
+ *   the lean split evenly. The software rasterizer's "symmetric ink"
+ *   claim measured the whole-panel ink bbox (u 0.123-0.878, centre
+ *   0.50) — contaminated by the panel's own black border strips — not
+ *   the figure; that is why it called the first build centred while
+ *   the live eye saw the head right of the line.
+ *   CORDS (accepted): at full scale the right cord (x +0.075..0.12,
+ *   centre +0.097) crosses the face — face skin spans x +0.034..+0.187,
+ *   face centre +0.110 — and both cords cross the outer hair/brim
+ *   tips (head spans x -0.148..+0.283). The left cord does not reach
+ *   the face or hat dome (face+hair left edge -0.017, hat dome -0.051
+ *   vs left cord inner edge -0.080). Christopher accepts this; it is
+ *   how drawstrings hang over an all-over print on the real garment.
+ *   UVs are clamped into the white panel (u 0.137..0.869,
  *   v 0.045..0.822) so nothing samples the print file's black
  *   letterbox bars.
  * - Hood (centroid y > 0.65) and drawstrings (two thin tubes, bounding
@@ -314,7 +318,9 @@ const MINT = {
     { x0: -0.12, x1: -0.075, y0: 0.05, y1: 0.75, z0: 0.15, z1: 0.38 },
   ],
   INK_V_LO: 0.043, INK_V_HI: 0.817,
-  ART_Y_LO: -0.511, ART_Y_HI: 0.211,
+  ART_Y_LO: -0.88, ART_Y_HI: 0.566, // LARGE SIZE RESTORED Dec 9:
+  // first-build scale (Christopher: "the large size was perfect").
+  // vSpan 1.868, uSpan 1.698 — figure 91% of panel height.
 };
 
 /**
@@ -342,9 +348,10 @@ function remapMint(geometry) {
   const vSpan = (MINT.ART_Y_HI - MINT.ART_Y_LO) / (MINT.INK_V_HI - MINT.INK_V_LO);
   const vC = (MINT.INK_V_HI + MINT.INK_V_LO) / 2;
   const yC = (MINT.ART_Y_HI + MINT.ART_Y_LO) / 2;
-  const uC = 0.55; // HEAD centre in texture space (measured on the real
-  // file — see the header comment). The old 0.448 was the body's centre
-  // (feet/legs mass-u), not the head's; it put the head 0.16 raw right.
+  const uC = 0.50; // COMPROMISE centre in texture space (Dec 9, large
+  // size restored): the figure leans — body centre u 0.448, head centre
+  // u 0.540-0.565 (measured on the real file, see the header comment).
+  // uC 0.50 splits the lean: head ~0.09 raw right, feet ~0.09 raw left.
   const uSpan = vSpan * (2048 / 2253);
   const inCord = (x, y, z) => MINT.CORDS.some(b =>
     x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && z >= b.z0 && z <= b.z1);
@@ -368,13 +375,14 @@ function remapMint(geometry) {
         dst.uv.push(uv0.getX(i), uv0.getY(i));
       } else {
         // u: front reads left-to-right as seen from the front; the back
-        // half is mirrored so it reads correctly from behind — but the
-        // mirror is about the HEAD's centre (uC = 0.55), not about
-        // u 0.5: 1-uFront would shift the whole figure left by
-        // 2*(0.5-uC)*uSpan = 0.085 raw units on the back. 2*uC-uFront
-        // keeps the head centred on both sides; the white panel shift
-        // it causes is invisible. (The live vinish viewer uses 1-uFront
-        // and carries the same shift, ~0.073 units there — flagged, not
+        // half is mirrored so it reads correctly from behind, about the
+        // compromise centre uC = 0.50. At uC 0.50, 2*uC-uFront IS
+        // 1-uFront, so the mirror is exact either way — no shift on
+        // either side (the first build's uC 0.448 shifted the back
+        // figure 0.177 raw; the fix round's uC 0.55 needed the 2*uC
+        // form to avoid a 0.085 shift). The white panel shift is
+        // invisible. (The live vinish viewer uses 1-uFront with its
+        // own uC 0.448 and carries a ~0.073 shift — flagged, not
         // fixed here; this preview is the only file touched.)
         const uFront = uC + (x - xC) / uSpan;
         const uRaw = isFront ? uFront : 2 * uC - uFront;
