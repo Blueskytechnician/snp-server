@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>spin repro</title></head>
+<body>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+window.__VIEWER_READY__ = false;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(1000, 1000);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141210);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 20);
+camera.position.set(0, 0.62, 1.75);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.52, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 0.7;
+controls.maxDistance = 3.2;
+controls.minPolarAngle = 0.35;
+controls.maxPolarAngle = Math.PI - 0.35;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 3.0;
+const box = new THREE.Mesh(
+  new THREE.BoxGeometry(0.5, 0.5, 0.5),
+  new THREE.MeshStandardMaterial({ color: 0xffffff })
+);
+box.position.set(0, 0.52, 0);
+scene.add(box);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8a83, 0.9));
+const clock = new THREE.Clock();
+let fpsEMA = 60;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (dt > 0) {
+    const fps = 1 / dt;
+    fpsEMA = fpsEMA * 0.9 + fps * 0.1;
+    controls.autoRotateSpeed = 3.0 * THREE.MathUtils.clamp(60 / fpsEMA, 1, 12);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  window.__VIEWER_DEBUG__ = {
+    azimuth: controls.getAzimuthalAngle(),
+    polar: controls.getPolarAngle(),
+    fps: fpsEMA,
+    autoRotateSpeed: controls.autoRotateSpeed,
+    autoRotate: controls.autoRotate,
+  };
+}
+animate();
+setTimeout(() => { window.__VIEWER_READY__ = true; }, 500);
+</script>
+</body>
+</html>
