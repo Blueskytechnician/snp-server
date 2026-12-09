@@ -153,7 +153,9 @@
         .light-mode .logo { color: var(--light-text); }
 
         .logo .logo-icon {
-            width: 32px;
+            width: auto;
+            min-width: 32px;
+            padding: 0 6px;
             height: 32px;
             border: 2px solid var(--accent);
             border-radius: 6px;
@@ -824,7 +826,7 @@
         @media (max-width: 720px) {
             .header { padding: 0 1rem; height: 56px; }
             .logo { font-size: 1.15rem; letter-spacing: 2px; white-space: nowrap; flex-shrink: 0; }
-            .logo .logo-icon { width: 28px; height: 28px; font-size: 0.75rem; }
+            .logo .logo-icon { width: auto; min-width: 28px; padding: 0 5px; height: 28px; font-size: 0.75rem; }
             .nav-links { gap: 0.9rem; }
             .nav-links a { font-size: 0.7rem; }
             .cart-btn { padding: 6px 10px; flex-shrink: 0; }
@@ -1286,7 +1288,11 @@
 
     // ─── CART HELPERS ────────────────────────────────────
     function openCart() {
-        if (window.Snipcart && Snipcart.api && Snipcart.api.ui) Snipcart.api.ui.cart.open();
+        if (window.Snipcart && Snipcart.api && Snipcart.api.ui) {
+            Snipcart.api.ui.cart.open();
+        } else {
+            window.location.hash = '#/cart';
+        }
     }
 
     function sizeAvailable(p, size) {
