@@ -888,7 +888,14 @@
         <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-L-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (L/White)"></button>
         <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-XL-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (XL/White)"></button>
         <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-tee-2XL-white" data-item-price="42.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Tee (2XL/White)"></button>
-        <!-- Eternal Embrace Hoodie + The Hold STILL PULLED — EE hoodie pocket fix pending, Hold garment fix pending. Restore from git history (blob d451f3e0). -->
+        <!-- Eternal Embrace Hoodie -->
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-XS-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (XS/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-S-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (S/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-M-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (M/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-L-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (L/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-XL-white" data-item-price="59.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-2XL-white" data-item-price="62.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (2XL/White)"></button>
+        <button type="button" class="snipcart-add-item" data-item-id="snp-ao-eternal-embrace-hoodie-3XL-white" data-item-price="64.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Eternal Embrace — All-Over Print Hoodie (3XL/White)"></button>
         <!-- Celestial Fairy Tee -->
         <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-XS-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (XS/White)"></button>
         <button type="button" class="snipcart-add-item" data-item-id="snp-ao-celestial-fairy-tee-S-white" data-item-price="39.99" data-item-url="https://blueskytechnician.github.io/snp-server/" data-item-name="Celestial Fairy — All-Over Print Tee (S/White)"></button>
@@ -1102,7 +1109,7 @@
             'White': 'https://files.cdn.printful.com/files/a1e/a1e917fca70674fc631330ca3af4eaea_preview.png'
         },
         'eternal-embrace-hoodie': {
-            'White': 'https://files.cdn.printful.com/files/c9b/c9b793c07fd4aa8656a24e4d1155dd99_preview.png'
+            'White': 'https://raw.githubusercontent.com/Blueskytechnician/snp-server/main/designs/eternal-embrace-hoodie-pocket-fixed-mockup.jpg'
         },
         'celestial-fairy-tee': {
             'White': 'https://files.cdn.printful.com/files/14e/14e92c1561a376b3c10895b036ba817f_preview.png'
@@ -1162,6 +1169,19 @@
             prices: { XS:39.99, S:39.99, M:39.99, L:39.99, XL:39.99, '2XL':42.99 },
             description: 'Two women locked in an intimate gaze. One holds the other\'s chin. Raw graphite connection. Cut-and-sew all-over print — the design wraps the entire garment.'
         },
+        'snp-ao-eternal-embrace-hoodie': {
+            name: 'Eternal Embrace — All-Over Print Hoodie',
+            subtitle: 'Recycled All-Over Print Hoodie · White Base',
+            mockupKey: 'eternal-embrace-hoodie',
+            badge: 'ALL-OVER',
+            badgeClass: 'badge-ao',
+            colors: [
+                { name: 'White', hex: '#f0f0f0' }
+            ],
+            sizes: ['XS','S','M','L','XL','2XL','3XL'],
+            prices: { XS:59.99, S:59.99, M:59.99, L:59.99, XL:59.99, '2XL':62.99, '3XL':64.99 },
+            description: 'Two women locked in an intimate gaze. Cut-and-sew all-over recycled hoodie — design covers front, back, sleeves, hood, and pocket area.'
+        },
         'snp-ao-the-hold-tee': {
             name: 'The Hold — All-Over Print Tee',
             subtitle: 'Cut-Sew All-Over Print Tee · White Base',
@@ -1188,7 +1208,6 @@
             prices: { XS:59.99, S:59.99, M:59.99, L:59.99, XL:59.99, '2XL':62.99, '3XL':64.99 },
             description: 'A lighter take on the same two figures as Eternal Embrace — a gentler hold. Cut-and-sew all-over recycled hoodie — design covers front, back, sleeves, hood, and pocket area.'
         }
-        // Eternal Embrace Hoodie STILL PULLED — pocket fix pending. Restore from git history (blob d451f3e0).
     };
 
     const LIGHT_PRODUCTS = {
