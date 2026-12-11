@@ -1,0 +1,11 @@
+﻿Eternal Embrace hoodie — 3D spin-around viewer
+==============================================
+Base garment model: "White Hoodie" from the Mint 3D asset pack (CC0 / public domain).
+Artwork: "Eternal Embrace" illustration (print supplied by the requester), composited onto the
+garment as the front print and the back print. One single cut serves both sides: the front half
+reads left-to-right from the front, and the back half is mirrored about the measured head centre so
+it reads correctly from behind.
+Viewer: built with three.js r160 (MIT licence), OrbitControls and GLTFLoader.
+Texture: ee-hoodie-front.jpg / ee-hoodie-back.jpg, 2048 x 2253, JPEG q90, composited on white.
+All geometry rewriting, art placement and drawstring handling was measured directly on this GLB and
+this artwork; no numbers were copied from any other build.
