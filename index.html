@@ -5,10 +5,12 @@
     <base href="/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-hashes' 'sha256-7cMSBWoaq8WSAW0sttu3+VyDiCwQ84vSk8vn9UVDBoM=' 'sha256-r0D06Ut8VV3qyvlIZckraVuAZJ393OnF6gutRrzn6F8=' 'sha256-CJq1i58ruwxPb5p5Buk0U+g+uKA6cHVn0fD1nlngopE=' 'sha256-cHXFjXZokkaWmZRi0yo/hFe+3i9iYiSSwpH+sOOGSvg=' 'sha256-RQ79pzVIj1gs/n6Z69q/h0gA7MlVmByvpueRd0bDJBQ=' 'sha256-g0DGwhmYw8eEWNuB8k3WNkomWrsTvrhMPjEo6SKa0r8=' 'sha256-YfLnr6O7QYdbnafcEiEy416L/Ri4kXwWko70xCLrHz0=' 'sha256-UJkGJz91AAy0sspfHZaXS5FdANpiczuB+xQdp8Ihgbw=' 'sha256-Y3m8S4xbOv8BzK0/DXcVPgMv30jhSyALIeWwGaaatkQ=' 'sha256-LXvguT4ytp5EBVmdohir7bzH14Z7YfCo+gI2wNCdtzw=' 'sha256-1e0maF2BS9Ieqsp8LpTUUn0a0hpw+12AcDwqeuzDCrM=' https://cdn.snipcart.com https://app.snipcart.com https://js.stripe.com https://m.stripe.network; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.snipcart.com; img-src 'self' data: https://cdn.snipcart.com https://q.stripe.com https://files.cdn.printful.com https://raw.githubusercontent.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.snipcart.com; connect-src 'self' https://app.snipcart.com https://cdn.snipcart.com https://api.stripe.com https://m.stripe.network https://q.stripe.com; frame-src https://app.snipcart.com https://js.stripe.com https://hooks.stripe.com https://m.stripe.network; worker-src 'self' blob:; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self' https://app.snipcart.com" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Sketch N Print — Wear the Art | All-Over Print Apparel</title>
-    <meta name="description" content="Original hand-drawn graphite and colored pencil artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment. Shadow Sentinel, Eternal Embrace, and Celestial Fairy, from $39.99.">
+    <meta name="description" content="Original hand-drawn artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment. Shadow Sentinel, Eternal Embrace, and Celestial Fairy, from $39.99.">
     <meta property="og:title" content="Sketch N Print — Wear the Art">
-    <meta property="og:description" content="Original hand-drawn graphite and colored pencil artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment. Shadow Sentinel, Eternal Embrace, and Celestial Fairy, from $39.99.">
+    <meta property="og:description" content="Original hand-drawn artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment. Shadow Sentinel, Eternal Embrace, and Celestial Fairy, from $39.99.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blueskytechnician.github.io/snp-server/">
     <meta property="og:image" content="https://blueskytechnician.github.io/snp-server/3d-viewer-mint/front-view.png">
@@ -18,7 +20,7 @@
     <meta property="og:site_name" content="Sketch N Print">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sketch N Print — Wear the Art">
-    <meta name="twitter:description" content="Original hand-drawn graphite and colored pencil artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment. Shadow Sentinel, Eternal Embrace, and Celestial Fairy, from $39.99.">
+    <meta name="twitter:description" content="Original hand-drawn artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment. Shadow Sentinel, Eternal Embrace, and Celestial Fairy, from $39.99.">
     <meta name="twitter:image" content="https://blueskytechnician.github.io/snp-server/3d-viewer-mint/front-view.png">
     <link rel="canonical" href="https://blueskytechnician.github.io/snp-server/">
     <meta name="google-site-verification" content="a8915590bd5d2205">
@@ -35,7 +37,7 @@
       "@type": "Organization",
       "name": "Sketch N Print",
       "url": "https://blueskytechnician.github.io/snp-server/",
-      "description": "Original hand-drawn graphite and colored pencil artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment."
+      "description": "Original hand-drawn artwork printed all-over premium tees and hoodies. Cut-and-sew construction — the design wraps the entire garment."
     }
     </script>
 
@@ -1183,6 +1185,7 @@
                 <li><a href="#light" onclick="scrollToSection('light'); return false;">Light</a></li>
                 <li><a href="#artist" onclick="scrollToSection('artist'); return false;">Artist</a></li>
                 <li><a href="#about" onclick="scrollToSection('about'); return false;">About</a></li>
+                <li><a href="#submit" onclick="scrollToSection('submit'); return false;">Submit Art</a></li>
             </ul>
         </nav>
         <button class="cart-btn" type="button" onclick="openCart()">
@@ -1197,8 +1200,8 @@
             <div class="brand-masthead">SKETCH <span class="mast-n">N</span> PRINT</div>
             <p class="brand-byline">Original art by Dogmeat</p>
             <h1>WEAR THE ART</h1>
-            <p class="tagline">Drawn by hand. Worn like a second skin.</p>
-            <p class="hero-story">Every design begins as graphite and colored pencil on paper — one man's hand, one of a kind, no AI, no shortcuts — then wraps the whole garment, front, back, and sleeves. Not a chest print. The whole thing.</p>
+            <p class="tagline">From his soul. To his mind. To his hand.</p>
+            <p class="hero-story">Original art, drawn by hand, worn all over. Not a chest print. The whole thing.</p>
             <div class="cta-row">
                 <a href="#dark" class="btn-primary" onclick="scrollToSection('dark'); return false;">🖤 Dark Series</a>
                 <a href="#light" class="btn-secondary" onclick="scrollToSection('light'); return false;">✨ Light Series</a>
@@ -1209,7 +1212,7 @@
         <div class="hand-banner">
             <div class="hand-banner-inner">
                 <h2>WHY SO FEW? <span class="gold">BECAUSE EVERY ONE IS DRAWN BY HAND.</span></h2>
-                <p>No AI, no clip art, no mass-produced graphics. Each design starts as graphite and colored pencil on paper, drawn by Dogmeat himself — and a hand only moves so fast. That is why the shelves are small and every piece is one of a kind.</p>
+                <p>No AI, no clip art, no mass-produced graphics. Each design starts by hand — and a hand only moves so fast. That is why the shelves are small and every piece is one of a kind.</p>
                 <p class="keep-checking">More is coming — always keep checking back.</p>
             </div>
         </div>
@@ -1220,7 +1223,7 @@
         <div id="dark">
             <div class="section-divider">
                 <h2>DARK SERIES</h2>
-                <p class="sub">Intense graphite work — military, connection, power</p>
+                <p class="sub">Intense work — military, connection, power</p>
                 <span class="ao-badge">ALL-OVER PRINT</span>
             </div>
             <!-- AOP Info Banner -->
@@ -1241,7 +1244,7 @@
         <div id="light">
             <div class="section-divider">
                 <h2>LIGHT SERIES</h2>
-                <p class="sub">Whimsical colored pencil — magic, fairy, wonder</p>
+                <p class="sub">Whimsical work — magic, fairy, wonder</p>
                 <span class="ao-badge">ALL-OVER PRINT</span>
             </div>
             <div class="products">
@@ -1259,10 +1262,10 @@
         <section id="artist" class="artist">
             <p class="artist-kicker">About the Artist</p>
             <h2>DOGMEAT</h2>
-            <p class="artist-lead">These did not come out of a machine. They came out of a hand.</p>
-            <p>Dogmeat draws every piece himself — graphite for the dark work, colored pencil for the light — the way he has always drawn: by eye, by patience, by feel. Military lines. Fairy wings. Wolves that watch you back. Each original exists once in this world.</p>
-            <p>When it goes onto cloth, it does not sit in a little square on your chest. It takes the whole garment, because the art was never small and neither is the man who made it.</p>
-            <p>No AI. No clip art. No vectors. A hand, a pencil, and the hours nobody saw.</p>
+            <p class="artist-lead">Every artist has a name the world gave them. Dogmeat is the name he kept.</p>
+            <p>He draws by hand, the slow way, until it is right. Dark work and light work, wolves and wings, whatever his soul sends down through his mind to his hand. No computer touches it. No program dreams it up.</p>
+            <p>Each original exists once. Then it goes out into the world and gets worn, again and again, by people who felt something when they saw it.</p>
+            <p>That is why there are so few. That is why more is always coming.</p>
             <div class="artist-sign">— DOGMEAT</div>
             <p class="artist-sign-sub">Sketch N Print</p>
         </section>
@@ -1270,13 +1273,13 @@
         <!-- About -->
         <section id="about" class="about">
             <h2>ART WEAR, NOT FAST FASHION</h2>
-            <p>Every piece starts with Dogmeat's hand-drawn graphite and colored pencil originals — no AI, no vectors, no shortcuts. These aren't graphics slapped on a shirt. They're artwork wrapping the entire garment in all-over print.</p>
+            <p>Every piece starts as a hand-drawn original — no AI, no vectors, no shortcuts. These aren't graphics slapped on a shirt. They're artwork wrapping the entire garment in all-over print.</p>
             <p style="font-size:0.85rem; color:var(--muted); max-width:600px; margin:0 auto 1.5rem;">Preview images show the design on a white base garment. The actual product is cut-and-sew with the design covering front, back, and sleeves — the preview may not fully capture the full wrap.</p>
             <div class="quality-grid">
                 <div class="quality-item">
                     <div class="icon">🎨</div>
                     <h4>100% Original Art</h4>
-                    <p>Graphite and colored pencil originals by Dogmeat. No AI. No clip art.</p>
+                    <p>Hand-drawn originals. No AI. No clip art.</p>
                 </div>
                 <div class="quality-item">
                     <div class="icon">👕</div>
@@ -1304,6 +1307,17 @@
                     <p>Every order feeds eleven dogs and the people who love them. "A righteous man regardeth the life of his beast." — Proverbs 12:10</p>
                 </div>
             </div>
+        </section>
+
+
+        <!-- Artist Submissions -->
+        <section id="submit" class="artist">
+            <p class="artist-kicker">Artist Submissions</p>
+            <h2>YOUR ART. OUR GARMENTS.</h2>
+            <p class="artist-lead">You keep your copyright, always.</p>
+            <p>Submit a piece. If it is accepted, we print it, list it, ship it, and handle every customer. You earn a royalty of <strong>20% of the profit</strong> on every item sold, and you get <strong>one item of your own art at 20% off</strong> for each accepted artwork.</p>
+            <p>The short version: your copyright stays yours — this is a non-exclusive license, not a sale, and you may sell or license the same art anywhere else. Original work only, or work you hold written permission to use. Any AI involvement must be disclosed honestly when you submit. You must be 18 or older. Your name is credited on the product page as submitted. The full agreement is provided before acceptance — nothing lists until it is signed.</p>
+            <p>To submit, email your art (PNG, 300 DPI, transparent background where needed), the title, the name you want credited, a short description, and your AI disclosure to <a href="mailto:sketchnprintart@gmail.com?subject=Artist%20Submission">sketchnprintart@gmail.com</a>.</p>
         </section>
 
         <!-- Name strip -->
@@ -1440,7 +1454,7 @@
             ],
             sizes: ['XS','S','M','L','XL','2XL'],
             prices: { XS:39.99, S:39.99, M:39.99, L:39.99, XL:39.99, '2XL':42.99 },
-            description: 'Two women locked in an intimate gaze. One holds the other\'s chin. Raw graphite connection. Cut-and-sew all-over print — the design wraps the entire garment.'
+            description: 'Two women locked in an intimate gaze. One holds the other\'s chin. Raw connection. Cut-and-sew all-over print — the design wraps the entire garment.'
         },
         'snp-ao-eternal-embrace-hoodie': {
             name: 'Eternal Embrace — All-Over Print Hoodie',
@@ -1470,7 +1484,7 @@
             ],
             sizes: ['XS','S','M','L','XL','2XL'],
             prices: { XS:39.99, S:39.99, M:39.99, L:39.99, XL:39.99, '2XL':42.99 },
-            description: 'Bee fairy with golden wings and spear staff. Colorful mandala backdrop. Colored pencil whimsy. Cut-and-sew all-over print — the design wraps the entire garment.'
+            description: 'Bee fairy with golden wings and spear staff. Colorful mandala backdrop. Whimsy in full color. Cut-and-sew all-over print — the design wraps the entire garment.'
         },
         'snp-ao-celestial-fairy-hoodie': {
             name: 'Celestial Fairy — All-Over Print Hoodie',
