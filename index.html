@@ -51,6 +51,10 @@
             --accent-glow: rgba(65,105,225,0.4);
             --gold: #c9a84c;
             --gold-dim: rgba(201,168,76,0.12);
+            --gold-bright: #e8c766;
+            --royal: #4169E1;
+            --royal-deep: #0a1e5e;
+            --royal-mid: #16337f;
             --text: #d4d4d4;
             --text-bright: #f0f0f0;
             --muted: #666;
@@ -119,48 +123,51 @@
         .header {
             position: sticky;
             top: 0;
-            background: rgba(7,7,7,0.95);
+            background: linear-gradient(90deg, var(--royal-deep) 0%, var(--royal-mid) 55%, #0d0d14 100%);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             padding: 0 2rem;
-            height: 64px;
+            height: 72px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             z-index: 90;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 24px rgba(65,105,225,0.35);
         }
 
         .light-mode .header {
-            background: rgba(248,246,243,0.95);
-            border-bottom-color: var(--light-border);
+            background: linear-gradient(90deg, var(--royal-deep) 0%, var(--royal-mid) 55%, #1a1a26 100%);
+            border-bottom-color: var(--gold);
         }
 
         .logo {
             font-family: 'Bebas Neue', sans-serif;
-            font-size: 1.6rem;
-            letter-spacing: 4px;
-            color: var(--text-bright);
+            font-size: 2.1rem;
+            letter-spacing: 5px;
+            color: #ffffff;
+            text-shadow: 0 2px 14px rgba(65,105,225,0.8);
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .light-mode .logo { color: var(--light-text); }
+        .light-mode .logo { color: #ffffff; }
 
         .logo .logo-icon {
             width: auto;
             min-width: 32px;
             padding: 0 6px;
             height: 32px;
-            border: 2px solid var(--accent);
+            border: 2px solid var(--gold);
             border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 0.9rem;
-            color: var(--accent);
+            color: var(--gold-bright);
+            background: rgba(10,30,94,0.55);
             font-family: 'Inter', sans-serif;
             font-weight: 900;
         }
@@ -173,7 +180,7 @@
         }
 
         .nav-links a {
-            color: var(--muted);
+            color: #cdd9ff;
             text-decoration: none;
             font-size: 0.8rem;
             font-weight: 600;
@@ -182,21 +189,21 @@
             transition: color 0.2s;
         }
 
-        .light-mode .nav-links a { color: var(--light-muted); }
-        .nav-links a:hover { color: var(--text-bright); }
-        .light-mode .nav-links a:hover { color: var(--light-text); }
+        .light-mode .nav-links a { color: #cdd9ff; }
+        .nav-links a:hover { color: var(--gold-bright); }
+        .light-mode .nav-links a:hover { color: var(--gold-bright); }
 
         .cart-btn {
             cursor: pointer;
             position: relative;
-            background: none;
-            border: 1px solid var(--border);
+            background: rgba(10,30,94,0.55);
+            border: 1px solid var(--gold);
             border-radius: 8px;
             padding: 8px 14px;
             display: flex;
             align-items: center;
             gap: 8px;
-            color: var(--text);
+            color: #ffffff;
             font-size: 0.85rem;
             font-weight: 600;
             transition: all 0.2s;
@@ -204,8 +211,8 @@
         }
 
         .light-mode .cart-btn {
-            border-color: var(--light-border);
-            color: var(--light-text);
+            border-color: var(--gold);
+            color: #ffffff;
         }
 
         .cart-btn:hover {
@@ -214,8 +221,8 @@
         }
 
         .cart-count {
-            background: var(--accent);
-            color: white;
+            background: var(--gold);
+            color: #1a1405;
             font-size: 0.65rem;
             font-weight: 800;
             min-width: 18px;
@@ -230,48 +237,102 @@
            HERO
            ════════════════════════════════════════════════ */
         .hero {
-            min-height: 85vh;
+            min-height: 88vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
             position: relative;
-            padding: 4rem 2rem;
+            padding: 4rem 1.5rem;
+            background:
+                radial-gradient(ellipse at 50% 18%, rgba(232,199,102,0.16) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 42%, rgba(65,105,225,0.55) 0%, transparent 68%),
+                linear-gradient(180deg, var(--royal-deep) 0%, var(--royal-mid) 38%, #05070f 82%, var(--bg) 100%);
+            border-bottom: 2px solid var(--gold);
+            overflow: hidden;
         }
 
         .hero::before {
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(ellipse at 50% 30%, var(--accent-dim) 0%, transparent 60%);
+            background: radial-gradient(ellipse at 50% 30%, rgba(65,105,225,0.35) 0%, transparent 60%);
             pointer-events: none;
         }
 
-        .hero h1 {
+        .light-mode .hero {
+            background:
+                radial-gradient(ellipse at 50% 18%, rgba(232,199,102,0.20) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 42%, rgba(65,105,225,0.55) 0%, transparent 68%),
+                linear-gradient(180deg, var(--royal-deep) 0%, var(--royal-mid) 38%, #0a1030 82%, #ffffff 100%);
+        }
+
+        .brand-masthead {
+            position: relative;
             font-family: 'Bebas Neue', sans-serif;
-            font-size: clamp(3rem, 10vw, 7rem);
-            letter-spacing: 8px;
-            color: var(--text-bright);
+            font-size: clamp(3.4rem, 13vw, 9rem);
+            letter-spacing: clamp(4px, 1.6vw, 14px);
+            line-height: 0.95;
+            color: #ffffff;
+            text-shadow: 0 4px 34px rgba(65,105,225,0.9), 0 2px 0 rgba(10,30,94,0.9);
+            margin-bottom: 0.4rem;
+        }
+
+        .brand-masthead .mast-n { color: var(--gold-bright); }
+
+        .brand-byline {
+            position: relative;
+            font-size: clamp(0.8rem, 2.4vw, 1.05rem);
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+            margin-bottom: 2.2rem;
+        }
+
+        .brand-byline::before, .brand-byline::after {
+            content: '';
+            display: inline-block;
+            vertical-align: middle;
+            width: clamp(28px, 8vw, 72px);
+            height: 2px;
+            background: var(--gold);
+            margin: 0 14px;
+        }
+
+        .hero h1 {
+            position: relative;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.2rem, 7vw, 4.6rem);
+            letter-spacing: 10px;
+            color: #ffffff;
             line-height: 1;
-            margin-bottom: 1rem;
+            margin-bottom: 0.9rem;
         }
 
-        .light-mode .hero h1 { color: var(--light-text); }
-
-        .light-mode .hero::before {
-            background: radial-gradient(ellipse at 50% 30%, rgba(65,105,225,0.08) 0%, transparent 60%);
-        }
+        .light-mode .hero h1 { color: #ffffff; }
 
         .hero .tagline {
-            font-size: clamp(1rem, 2.5vw, 1.4rem);
-            font-weight: 300;
-            color: var(--muted);
-            max-width: 560px;
-            margin: 0 auto 2rem;
+            position: relative;
+            font-size: clamp(1.15rem, 3vw, 1.6rem);
+            font-weight: 600;
+            color: var(--gold-bright);
+            max-width: 640px;
+            margin: 0 auto 0.9rem;
         }
 
-        .light-mode .hero .tagline { color: var(--light-muted); }
+        .light-mode .hero .tagline { color: var(--gold-bright); }
+
+        .hero .hero-story {
+            position: relative;
+            font-size: clamp(0.95rem, 2.4vw, 1.08rem);
+            font-weight: 300;
+            color: #dbe4ff;
+            max-width: 620px;
+            margin: 0 auto 2.2rem;
+            line-height: 1.75;
+        }
 
         .hero .cta-row {
             display: flex;
@@ -285,8 +346,9 @@
             align-items: center;
             gap: 8px;
             padding: 14px 32px;
-            background: var(--accent);
-            color: #fff;
+            background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+            color: #1a1405;
+            box-shadow: 0 6px 24px rgba(201,168,76,0.4);
             border: none;
             border-radius: 8px;
             font-size: 0.9rem;
@@ -300,21 +362,21 @@
         }
 
         .btn-primary:hover {
-            background: #2e5bc4;
+            background: linear-gradient(180deg, #f2d98a, var(--gold-bright));
             transform: translateY(-1px);
-            box-shadow: 0 4px 20px var(--accent-glow);
+            box-shadow: 0 8px 28px rgba(201,168,76,0.55);
         }
 
-        .light-mode .btn-primary { background: var(--light-accent); }
+        .light-mode .btn-primary { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); }
 
         .btn-secondary {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             padding: 14px 32px;
-            background: transparent;
-            color: var(--text);
-            border: 1px solid var(--border);
+            background: rgba(10,30,94,0.45);
+            color: #ffffff;
+            border: 1.5px solid var(--royal);
             border-radius: 8px;
             font-size: 0.9rem;
             font-weight: 600;
@@ -327,13 +389,13 @@
         }
 
         .light-mode .btn-secondary {
-            color: var(--light-text);
-            border-color: var(--light-border);
+            color: #ffffff;
+            border-color: var(--royal);
         }
 
         .btn-secondary:hover {
-            border-color: var(--gold);
-            color: var(--gold);
+            border-color: var(--gold-bright);
+            color: var(--gold-bright);
         }
 
         /* ════════════════════════════════════════════════
@@ -346,9 +408,19 @@
 
         .section-divider h2 {
             font-family: 'Bebas Neue', sans-serif;
-            font-size: 2.4rem;
-            letter-spacing: 6px;
+            font-size: clamp(2.6rem, 7vw, 3.6rem);
+            letter-spacing: 8px;
             color: var(--text-bright);
+        }
+
+        .section-divider h2::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 3px;
+            margin: 0.55rem auto 0;
+            background: linear-gradient(90deg, var(--royal), var(--gold-bright), var(--royal));
+            border-radius: 2px;
         }
 
         .light-mode .section-divider h2 { color: var(--light-text); }
@@ -369,9 +441,10 @@
             font-weight: 800;
             letter-spacing: 2px;
             text-transform: uppercase;
-            background: var(--accent);
+            background: linear-gradient(90deg, var(--royal-mid), var(--royal));
+            border: 1px solid var(--gold);
             color: #fff;
-            margin-top: 0.5rem;
+            margin-top: 0.7rem;
         }
 
         /* ════════════════════════════════════════════════
@@ -391,7 +464,7 @@
 
         .card {
             background: var(--card);
-            border: 1px solid var(--border);
+            border: 1px solid rgba(65,105,225,0.35);
             border-radius: 12px;
             overflow: hidden;
             transition: all 0.3s;
@@ -405,9 +478,9 @@
         }
 
         .card:hover {
-            border-color: var(--border-hover);
+            border-color: var(--gold);
             transform: translateY(-4px);
-            box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+            box-shadow: 0 10px 44px rgba(65,105,225,0.35);
         }
 
         .light-mode .card {
@@ -496,13 +569,13 @@
         .light-mode .card-body .desc { color: var(--light-muted); }
 
         .card-body .price {
-            font-size: 1.3rem;
+            font-size: 1.45rem;
             font-weight: 900;
-            color: var(--text-bright);
+            color: var(--gold-bright);
             margin-bottom: 12px;
         }
 
-        .light-mode .card-body .price { color: var(--light-text); }
+        .light-mode .card-body .price { color: #8a6d1f; }
 
         .options {
             margin-bottom: 10px;
@@ -593,7 +666,8 @@
             width: 100%;
             padding: 12px;
             margin-top: 10px;
-            background: var(--accent);
+            background: linear-gradient(180deg, var(--royal), var(--royal-mid));
+            border-bottom: 3px solid var(--gold);
             color: #fff;
             border: none;
             border-radius: 8px;
@@ -607,11 +681,12 @@
         }
 
         .atc:hover {
-            background: #2e5bc4;
+            background: linear-gradient(180deg, #5b82ec, var(--royal));
             transform: translateY(-1px);
+            box-shadow: 0 6px 20px var(--accent-glow);
         }
 
-        .light-mode .atc { background: var(--light-accent); }
+        .light-mode .atc { background: linear-gradient(180deg, var(--royal), var(--royal-mid)); }
 
         .atc-row {
             display: flex;
@@ -623,9 +698,9 @@
         .buy-now {
             flex: 0 0 38%;
             padding: 12px 10px;
-            background: transparent;
-            color: var(--accent);
-            border: 1.5px solid var(--accent);
+            background: var(--gold-dim);
+            color: var(--gold-bright);
+            border: 1.5px solid var(--gold);
             border-radius: 8px;
             font-size: 0.8rem;
             font-weight: 800;
@@ -635,8 +710,8 @@
             transition: all 0.2s;
             font-family: 'Inter', sans-serif;
         }
-        .buy-now:hover { background: var(--accent-dim); transform: translateY(-1px); }
-        .light-mode .buy-now { color: var(--light-accent); border-color: var(--light-accent); }
+        .buy-now:hover { background: rgba(201,168,76,0.25); transform: translateY(-1px); }
+        .light-mode .buy-now { color: #8a6d1f; border-color: var(--gold); }
 
         .selection-note {
             font-size: 0.72rem;
@@ -686,10 +761,20 @@
 
         .about h2 {
             font-family: 'Bebas Neue', sans-serif;
-            font-size: 2rem;
-            letter-spacing: 4px;
+            font-size: clamp(2.2rem, 6vw, 3rem);
+            letter-spacing: 6px;
             color: var(--text-bright);
             margin-bottom: 1rem;
+        }
+
+        .about h2::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 3px;
+            margin: 0.55rem auto 0;
+            background: linear-gradient(90deg, var(--royal), var(--gold-bright), var(--royal));
+            border-radius: 2px;
         }
 
         .light-mode .about h2 { color: var(--light-text); }
@@ -713,10 +798,13 @@
 
         .quality-item {
             background: var(--card);
-            border: 1px solid var(--border);
+            border: 1px solid rgba(65,105,225,0.35);
+            border-top: 3px solid var(--royal);
             border-radius: 10px;
             padding: 1.5rem;
         }
+
+        .quality-item:nth-child(even) { border-top-color: var(--gold); }
 
         .light-mode .quality-item {
             background: var(--light-card);
@@ -793,10 +881,31 @@
         .footer {
             padding: 3rem 2rem;
             text-align: center;
-            border-top: 1px solid var(--border);
+            border-top: 2px solid var(--gold);
+            background: linear-gradient(180deg, transparent, rgba(10,30,94,0.35));
         }
 
-        .light-mode .footer { border-top-color: var(--light-border); }
+        .light-mode .footer { border-top-color: var(--gold); }
+
+        .footer .footer-wordmark {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.4rem, 8vw, 4rem);
+            letter-spacing: 8px;
+            color: var(--text-bright);
+            line-height: 1;
+            margin-bottom: 0.35rem;
+        }
+
+        .light-mode .footer .footer-wordmark { color: var(--royal-mid); }
+        .footer .footer-wordmark .mast-n { color: var(--gold); }
+        .footer .footer-tag {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1.4rem;
+        }
 
         .footer p { font-size: 0.75rem; color: var(--muted); }
         .light-mode .footer p { color: var(--light-muted); }
@@ -806,6 +915,154 @@
             margin-top: 0.5rem;
             color: var(--gold);
             opacity: 0.7;
+        }
+
+        /* ════════════════════════════════════════════════
+           HAND-DRAWN BANNER / ARTIST / NAME STRIP
+           ════════════════════════════════════════════════ */
+        .hand-banner {
+            max-width: 1100px;
+            margin: 2.5rem auto 0;
+            padding: 0 1.5rem;
+        }
+
+        .hand-banner-inner {
+            background: linear-gradient(120deg, var(--royal-deep), var(--royal-mid) 60%, #101018);
+            border: 2px solid var(--gold);
+            border-radius: 14px;
+            padding: 1.8rem 2rem;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(65,105,225,0.35);
+        }
+
+        .hand-banner h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.9rem, 5.5vw, 2.8rem);
+            letter-spacing: 5px;
+            color: #ffffff;
+            line-height: 1.05;
+            margin-bottom: 0.6rem;
+        }
+
+        .hand-banner h2 .gold { color: var(--gold-bright); }
+
+        .hand-banner p {
+            font-size: clamp(0.95rem, 2.4vw, 1.05rem);
+            color: #dbe4ff;
+            max-width: 720px;
+            margin: 0 auto;
+            line-height: 1.75;
+        }
+
+        .hand-banner .keep-checking {
+            margin-top: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            color: var(--gold-bright);
+        }
+
+        .artist {
+            padding: 4.5rem 1.5rem 1rem;
+            max-width: 860px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .artist .artist-kicker {
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.4rem;
+        }
+
+        .artist h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.6rem, 8vw, 4.2rem);
+            letter-spacing: 8px;
+            color: var(--text-bright);
+            line-height: 1;
+        }
+
+        .light-mode .artist h2 { color: var(--royal-mid); }
+
+        .artist h2::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 3px;
+            margin: 0.7rem auto 1.6rem;
+            background: linear-gradient(90deg, var(--royal), var(--gold-bright), var(--royal));
+            border-radius: 2px;
+        }
+
+        .artist .artist-lead {
+            font-size: clamp(1.15rem, 3vw, 1.45rem);
+            font-weight: 600;
+            color: var(--gold-bright);
+            margin-bottom: 1.2rem;
+        }
+
+        .light-mode .artist .artist-lead { color: #8a6d1f; }
+
+        .artist p {
+            font-size: 1rem;
+            color: var(--text);
+            line-height: 1.85;
+            max-width: 680px;
+            margin: 0 auto 1.2rem;
+        }
+
+        .light-mode .artist p { color: var(--light-text); }
+
+        .artist .artist-sign {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 6px;
+            color: var(--gold-bright);
+            margin-top: 1.6rem;
+        }
+
+        .light-mode .artist .artist-sign { color: #8a6d1f; }
+
+        .artist .artist-sign-sub {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .name-strip {
+            margin-top: 4rem;
+            padding: 2.6rem 1.5rem;
+            text-align: center;
+            background: linear-gradient(90deg, var(--royal-deep), var(--royal-mid), var(--royal-deep));
+            border-top: 2px solid var(--gold);
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .name-strip .strip-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.6rem, 9vw, 5.5rem);
+            letter-spacing: clamp(4px, 1.6vw, 12px);
+            line-height: 1;
+            color: #ffffff;
+            text-shadow: 0 3px 24px rgba(65,105,225,0.9);
+        }
+
+        .name-strip .strip-name .mast-n { color: var(--gold-bright); }
+
+        .name-strip .strip-tag {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold-bright);
         }
 
         /* ════════════════════════════════════════════════
@@ -836,8 +1093,8 @@
         .fade-up { opacity: 0; transform: translateY(20px); }
 
         @media (max-width: 720px) {
-            .header { padding: 0 1rem; height: 56px; }
-            .logo { font-size: 1.15rem; letter-spacing: 2px; white-space: nowrap; flex-shrink: 0; }
+            .header { padding: 0 1rem; height: 62px; }
+            .logo { font-size: 1.45rem; letter-spacing: 3px; white-space: nowrap; flex-shrink: 0; }
             .logo .logo-icon { width: auto; min-width: 28px; padding: 0 5px; height: 28px; font-size: 0.75rem; }
             .nav-links { gap: 0.9rem; }
             .nav-links a { font-size: 0.7rem; }
@@ -924,6 +1181,7 @@
             <ul class="nav-links">
                 <li><a href="#dark" onclick="scrollToSection('dark'); return false;">Dark</a></li>
                 <li><a href="#light" onclick="scrollToSection('light'); return false;">Light</a></li>
+                <li><a href="#artist" onclick="scrollToSection('artist'); return false;">Artist</a></li>
                 <li><a href="#about" onclick="scrollToSection('about'); return false;">About</a></li>
             </ul>
         </nav>
@@ -936,13 +1194,25 @@
     <div id="storeContent">
         <!-- Hero -->
         <section class="hero">
+            <div class="brand-masthead">SKETCH <span class="mast-n">N</span> PRINT</div>
+            <p class="brand-byline">Original art by Dogmeat</p>
             <h1>WEAR THE ART</h1>
-            <p class="tagline">Original hand-drawn artwork — all-over print across the entire garment. Not a chest print. The whole thing.</p>
+            <p class="tagline">Drawn by hand. Worn like a second skin.</p>
+            <p class="hero-story">Every design begins as graphite and colored pencil on paper — one man's hand, one of a kind, no AI, no shortcuts — then wraps the whole garment, front, back, and sleeves. Not a chest print. The whole thing.</p>
             <div class="cta-row">
                 <a href="#dark" class="btn-primary" onclick="scrollToSection('dark'); return false;">🖤 Dark Series</a>
                 <a href="#light" class="btn-secondary" onclick="scrollToSection('light'); return false;">✨ Light Series</a>
             </div>
         </section>
+
+        <!-- Hand-drawn highlight -->
+        <div class="hand-banner">
+            <div class="hand-banner-inner">
+                <h2>WHY SO FEW? <span class="gold">BECAUSE EVERY ONE IS DRAWN BY HAND.</span></h2>
+                <p>No AI, no clip art, no mass-produced graphics. Each design starts as graphite and colored pencil on paper, drawn by Dogmeat himself — and a hand only moves so fast. That is why the shelves are small and every piece is one of a kind.</p>
+                <p class="keep-checking">More is coming — always keep checking back.</p>
+            </div>
+        </div>
 
         <!-- ════════════════════════════════════════════════
              DARK SERIES
@@ -985,16 +1255,28 @@
             </div>
         </div>
 
+        <!-- About the Artist -->
+        <section id="artist" class="artist">
+            <p class="artist-kicker">About the Artist</p>
+            <h2>DOGMEAT</h2>
+            <p class="artist-lead">These did not come out of a machine. They came out of a hand.</p>
+            <p>Dogmeat draws every piece himself — graphite for the dark work, colored pencil for the light — the way he has always drawn: by eye, by patience, by feel. Military lines. Fairy wings. Wolves that watch you back. Each original exists once in this world.</p>
+            <p>When it goes onto cloth, it does not sit in a little square on your chest. It takes the whole garment, because the art was never small and neither is the man who made it.</p>
+            <p>No AI. No clip art. No vectors. A hand, a pencil, and the hours nobody saw.</p>
+            <div class="artist-sign">— DOGMEAT</div>
+            <p class="artist-sign-sub">Sketch N Print</p>
+        </section>
+
         <!-- About -->
         <section id="about" class="about">
             <h2>ART WEAR, NOT FAST FASHION</h2>
-            <p>Every piece starts with Christopher's hand-drawn graphite and colored pencil originals — no AI, no vectors, no shortcuts. These aren't graphics slapped on a shirt. They're artwork wrapping the entire garment in all-over print.</p>
+            <p>Every piece starts with Dogmeat's hand-drawn graphite and colored pencil originals — no AI, no vectors, no shortcuts. These aren't graphics slapped on a shirt. They're artwork wrapping the entire garment in all-over print.</p>
             <p style="font-size:0.85rem; color:var(--muted); max-width:600px; margin:0 auto 1.5rem;">Preview images show the design on a white base garment. The actual product is cut-and-sew with the design covering front, back, and sleeves — the preview may not fully capture the full wrap.</p>
             <div class="quality-grid">
                 <div class="quality-item">
                     <div class="icon">🎨</div>
                     <h4>100% Original Art</h4>
-                    <p>Graphite and colored pencil originals by Christopher. No AI. No clip art.</p>
+                    <p>Graphite and colored pencil originals by Dogmeat. No AI. No clip art.</p>
                 </div>
                 <div class="quality-item">
                     <div class="icon">👕</div>
@@ -1018,11 +1300,17 @@
                 </div>
                 <div class="quality-item">
                     <div class="icon">🐶</div>
-                    <h4>Pack-First Business</h4>
-                    <p>Every order supports the pack — eleven dogs and the people who love them. Proverbs 12:10.</p>
+                    <h4>PACK-FIRST, ALWAYS</h4>
+                    <p>Every order feeds eleven dogs and the people who love them. "A righteous man regardeth the life of his beast." — Proverbs 12:10</p>
                 </div>
             </div>
         </section>
+
+        <!-- Name strip -->
+        <div class="name-strip">
+            <div class="strip-name">SKETCH <span class="mast-n">N</span> PRINT</div>
+            <p class="strip-tag">Drawn by hand. Worn like a second skin.</p>
+        </div>
     </div>
 
     <!-- Legal Pages -->
@@ -1063,6 +1351,8 @@
 
     <!-- Footer -->
     <footer class="footer">
+        <div class="footer-wordmark">SKETCH <span class="mast-n">N</span> PRINT</div>
+        <p class="footer-tag">Original art by Dogmeat</p>
         <p>&copy; 2026 Christopher Unrien, DBA Sketch N Print. All rights reserved.</p>
         <p class="verse">"A righteous man regardeth the life of his beast" — Proverbs 12:10</p>
         <p style="margin-top:1rem;">
