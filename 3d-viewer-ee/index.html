@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eternal Embrace Hoodie — 3D Spin Preview (Mint model) | Sketch N Print</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #141210; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #eee; }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; touch-action: none; }
+  #panel {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    /* Round 5 (kept): the old gradient (0.82 black) sat over exactly the
+       screen rows where the cuffs, hem and floor live, so it multiplied
+       everything there to near-black — the key-light shadows under the
+       cuffs read as black discs. Capped at 0.55 so the bottom of the
+       screen stays grey, not black. */
+    background: linear-gradient(transparent, rgba(0,0,0,.55) 35%);
+    pointer-events: none;
+  }
+  #panel h1 { margin: 0 0 2px; font-size: 19px; letter-spacing: .4px; }
+  #panel .sub { margin: 0 0 10px; font-size: 13px; color: #bbb; }
+  #panel .sub b { color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; pointer-events: auto; }
+  button {
+    appearance: none; border: 1px solid #555; background: rgba(255,255,255,.08);
+    color: #fff; font: 600 14px/1 Inter, system-ui, sans-serif;
+    padding: 11px 16px; border-radius: 999px; cursor: pointer;
+  }
+  button:active { background: rgba(255,255,255,.2); }
+  button.on { background: #fff; color: #111; border-color: #fff; }
+  #note {
+    margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: #aaa;
+    max-width: 560px; pointer-events: auto;
+  }
+  #status {
+    position: absolute; top: 12px; left: 0; right: 0; text-align: center;
+    font-size: 13px; color: #bbb; pointer-events: none;
+  }
+  #credit {
+    position: absolute; top: 12px; right: 12px; font-size: 10px; color: #777;
+    text-align: right; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="status">Loading hoodie…</div>
+  <div id="credit">3D model “White Hoodie” by Mint (mint.gg),<br>CC0 1.0, retextured — no reshape needed</div>
+  <div id="panel">
+    <h1>Eternal Embrace Hoodie</h1>
+    <p class="sub">All-over print &middot; <b>$59.99</b> &middot; drag to spin &middot; pinch or scroll to zoom</p>
+    <div class="row">
+      <button id="btn-spin" class="on" type="button">⟳ Spinning</button>
+      <button id="btn-front" type="button">Front</button>
+      <button id="btn-back" type="button">Back</button>
+      <button id="btn-reset" type="button">Reset view</button>
+    </div>
+    <p id="note">3D preview. The Eternal Embrace couple is full-size on the front and
+      on the back, faces clear of the neckline, feet clear of the hem. The
+      drawstrings hang naturally in front of the print, exactly as this garment
+      does, and they carry the same artwork as the chest around them — the print
+      runs over the strings instead of stopping at them. The hood is plain white
+      fabric and its interior reads light like the real thing. Not a print proof:
+      sides and sleeves show the artwork wrapped around as far as it reaches,
+      not the exact sleeve panels. Spinning picks back up a couple of seconds
+      after you let go of a drag.</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ?snap=front — clean still for the store card: spin off, front camera,
+// no UI chrome, white background, no floor. Default view is untouched.
+const snapMode = new URLSearchParams(location.search).get('snap') === 'front';
+// ?view=below — test view: camera under the hem looking straight up into
+// the shell opening, spin off, UI hidden. Used to verify the hem interior
+// reads as plain fabric, not smeared art.
+const belowMode = new URLSearchParams(location.search).get('view') === 'below';
+window.__SNAP_READY__ = false;
+window.__VIEWER_READY__ = false;
+
+const statusEl = document.getElementById('status');
+const container = document.getElementById('app');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  statusEl.textContent = 'This browser cannot show 3D (WebGL unavailable).';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(snapMode ? 0xffffff : 0x141210);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 20);
+camera.position.set(0, 0.62, 1.75);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.52, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 0.7;
+controls.maxDistance = 3.2;
+controls.minPolarAngle = 0.35;
+controls.maxPolarAngle = Math.PI - 0.35;
+controls.autoRotate = !snapMode && !belowMode;
+const SPIN_SECONDS = 20;    // one full turn takes this long, measured from the wall clock
+controls.autoRotateSpeed = 0; // the turn itself is driven from SPIN_SECONDS in animate() // base speed = 20 s/orbit. Constant: the
+// wall-clock turn is made frame-rate-independent by passing the real
+// elapsed seconds to update(dt) in animate() (r160's own deltaTime
+// mechanism) — no speed scaling.
+window.__CONTROLS__ = controls;
+
+// Lighting: soft key + fill + rim (unchanged from the Shadow Sentinel
+// Mint build — same lights, same floor).
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8a83, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 1.75);
+key.position.set(0.5, 2.2, 1.0);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -0.8; key.shadow.camera.right = 0.8;
+key.shadow.camera.top = 1.2; key.shadow.camera.bottom = -0.2;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 6;
+key.shadow.bias = -0.002;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
+fill.position.set(-1.5, 0.8, -0.5);
+scene.add(fill);
+const fill2 = new THREE.DirectionalLight(0xfff2e0, 0.35);
+fill2.position.set(-1.2, 0.6, 1.4);
+scene.add(fill2);
+const upLight = new THREE.DirectionalLight(0xfff2e0, 0.5);
+upLight.position.set(0.3, -1, 0.6);
+scene.add(upLight);
+
+// Light studio floor (round 5: 10x10 with a radial gradient — no horizon
+// line, melts into the backdrop like a studio cyclorama).
+function makeFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  grad.addColorStop(0.0, '#8f8f8f');
+  grad.addColorStop(0.22, '#8f8f8f');
+  grad.addColorStop(0.5, '#141210');
+  grad.addColorStop(1.0, '#141210');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(10, 10),
+  new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 1.0, metalness: 0 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0;
+floor.receiveShadow = true;
+scene.add(floor);
+if (snapMode) floor.visible = false; // card still: no floor, no shadow
+
+const texLoader = new THREE.TextureLoader();
+function loadPrint(url) {
+  const t = texLoader.load(url);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const frontTex = loadPrint('textures/ee-hoodie-front.jpg');
+const backTex  = loadPrint('textures/ee-hoodie-back.jpg');
+// NOTE: for Eternal Embrace the hoodie front and back print files are
+// byte-identical (one cut serves both sides), so frontTex and backTex show
+// the same artwork — exactly like the real garment.
+
+// Print is FRONT-sided only; the inside of the shell is covered by a
+// separate plain-white lining (BackSide, same geometry), so the interior
+// reads as pale fabric instead of smeared art.
+const printMatFront = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.95, metalness: 0, side: THREE.FrontSide });
+const printMatBack  = new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.95, metalness: 0, side: THREE.FrontSide });
+// Plain-white interior lining — BackSide, renders only the inside of the
+// shell; its front faces are culled so it never z-fights the print.
+const liningMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, side: THREE.BackSide });
+// Plain white for the hood and every downward-facing
+// triangle (bottom dome, sleeve undersides, hem rim). The model's own
+// material is blue-grey and metallic, which is what drew the pale sawtooth
+// along the classification boundary in the Shadow Sentinel ?v=1 check — a
+// fresh plain-white material keeps that boundary invisible.
+const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+
+/**
+ * Mint White Hoodie — position-based UV remap, keyed for the Eternal
+ * Embrace print (Dec 12). Same method as the live Shadow Sentinel Mint
+ * build; every number below was re-measured on the Eternal Embrace file
+ * and the real GLB for this build.
+ *
+ * ART FIT — measured on the 6000x6600 Eternal Embrace hoodie front
+ * (composited on white, cut to 2048x2253 JPEG q90 exactly like the SS
+ * build):
+ * - ink bbox: u 0.29883..0.65137 (width 0.35254), v 0.09099..0.82157
+ *   (height 0.73058, v measured from the bottom of the image). The
+ *   drawing sits inside a faint 252-grey panel rectangle (cols
+ *   957..5027, rows 1073..5999 of the 6000x6600 source) that is 3 levels
+ *   off pure white — excluded from the ink measurement, invisible in
+ *   render.
+ * - head centre: the two heads were separated in the head band (rows
+ *   1178..1800): left head centre u 0.3739, right head centre u 0.5179,
+ *   midpoint uC = 0.4459. (Ink bbox centre u 0.4753, ink mass centroid u
+ *   0.4883 — the artwork leans right because the right figure's hair
+ *   carries the mass; uC follows the faces, as the brief asks.)
+ * - feet: ink bottom v 0.09099, placed 2 in above the hem: hem y
+ *   -0.9419 + 0.0508 = ART_Y_LO -0.8911.
+ * - top: ART_Y_HI 0.566 — the same 0.076 clearance below the front rim
+ *   (ray-cast y 0.642) that the approved Shadow Sentinel build uses, so
+ *   the artwork top stays below the neckline.
+ * - vSpan = (0.566 - -0.8911) / (0.82157 - 0.09099) = 1.99445 model units
+ *   per texture-v; uSpan = vSpan x 2048/2253 = 1.81295, so the print is
+ *   undistorted (art width 0.639 model units vs height 1.457 = 0.4387 =
+ *   the artwork's own pixel aspect). At uC the figure spans raw x
+ *   -0.267..+0.373, well inside the front panel (front silhouette is
+ *   +-0.58..0.62 across the chest) — figures clear of the edges.
+ * - UVs are clamped into u 0.25..0.70, v 0.05..0.87, a box just outside
+ *   the ink, so the sleeves and sides sample the artwork's white margin
+ *   rather than smearing its edge pixels.
+ *
+ * DRAWSTRINGS — natural hang, with the print on them (tuck rule dropped).
+ * The Mint model ships two hanging cords as their own UV islands: right
+ * island x 0.080..0.113, left islands x -0.109..-0.080, both y 0.081..0.717,
+ * z 0.184..0.373, 247 triangles total (101 + 96 + 50), plus a second layer
+ * of the same tubes that is welded to the chest sheet and is caught by a
+ * separate footprint test. Nothing is moved: the strings hang exactly where
+ * the model puts them, in front of the artwork, and they carry the print —
+ * their UVs come from the same positional mapping as the chest sheet, so the
+ * artwork runs over the strings unbroken instead of stopping at them.
+ * Each string also covers a real slot in the chest sheet down its own length
+ * (up to y 0.62); those triangles are patched flat on the sheet behind the
+ * string, so the inner shell never shows through the slot as pale straps.
+ */
+const EE = {
+  SCALE: 0.51,
+  LIFT: 0.5004,
+  HOOD_Y: 0.65,
+  SLEEVE_X: 0.45,
+  INK_V_LO: 0.09099, INK_V_HI: 0.82157,
+  ART_Y_LO: -0.8911,  // ink bottom (feet), 2 in above the hem
+  ART_Y_HI: 0.566,    // ink top, 0.076 below the front rim (neckline)
+  CLAMP_U_LO: 0.25, CLAMP_U_HI: 0.70,
+  CLAMP_V_LO: 0.05, CLAMP_V_HI: 0.87,
+  // Drawstrings (model units): the strings hang naturally, so no geometry is
+  // moved. The one number needed is how far up the chest sheet each string
+  // covers a real slot, so the slot can be patched flat behind the string.
+  CORD_SLOT_TOP: 0.62,
+};
+
+/**
+ * Find the two drawstrings. The Mint model is a triangle soup (no shared
+ * vertices at all), so the cords are separated structurally: triangles are
+ * welded into UV islands, and an island is cord when its own 3D box is a
+ * narrow strip standing proud of the chest right beside the centreline.
+ * Measured on the real file: the cords are split over many islands — the two
+ * long outer tubes, their inner walls, the lower tails and the small top
+ * rings — and an earlier, looser test caught only the biggest of them, which
+ * is why one layer of tube stayed hanging over the print. The test below
+ * (width < 0.06, height > 0.015, box bottom above z 0.15, centre between
+ * |x| 0.05 and 0.14) catches all 37 of those islands, 536 triangles, and
+ * nothing else: the collar seam band fails on width (0.27) and the chest and
+ * sleeve sheets fail on width and on how low their boxes reach.
+ */
+function findCordTriangles(geometry) {
+  const uv = geometry.attributes.uv, pos = geometry.attributes.position, nor = geometry.attributes.normal, idx = geometry.index;
+  const triCount = idx.count / 3;
+  const parent = new Int32Array(triCount);
+  for (let i = 0; i < triCount; i++) parent[i] = i;
+  const find = (a) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+  const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; };
+  const key = new Map();
+  for (let t = 0; t < triCount; t++) {
+    for (let k = 0; k < 3; k++) {
+      const v = idx.getX(t * 3 + k);
+      const kk = Math.round(uv.getX(v) * 1e5) + ':' + Math.round(uv.getY(v) * 1e5);
+      if (key.has(kk)) union(t, key.get(kk)); else key.set(kk, t);
+    }
+  }
+  // 3D bounding box of every island (x, y, z).
+  const box = new Map();
+  for (let t = 0; t < triCount; t++) {
+    const r = find(t);
+    let b = box.get(r);
+    if (!b) { b = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity]; box.set(r, b); }
+    for (let k = 0; k < 3; k++) {
+      const v = idx.getX(t * 3 + k);
+      const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
+      if (x < b[0]) b[0] = x; if (x > b[1]) b[1] = x;
+      if (y < b[2]) b[2] = y; if (y > b[3]) b[3] = y;
+      if (z < b[4]) b[4] = z; if (z > b[5]) b[5] = z;
+    }
+  }
+  const isCord = new Uint8Array(triCount);
+  const side = new Float32Array(triCount);
+  for (let t = 0; t < triCount; t++) {
+    const b = box.get(find(t));
+    const w = b[1] - b[0], h = b[3] - b[2], zlo = b[4], cx = (b[0] + b[1]) / 2;
+    if (w < 0.06 && h > 0.015 && zlo > 0.15 && Math.abs(cx) > 0.05 && Math.abs(cx) < 0.14) {
+      isCord[t] = 1;
+      side[t] = Math.sign(cx) || 1;
+    }
+  }
+  // Second layer of the same tubes. It is welded to the chest sheet, so no
+  // island test can see it: it is the sheet inside the cord footprint whose
+  // stored normal points downwards, which is why it was landing in the plain
+  // white bucket and being drawn as two pale straps over the print. Measured
+  // on the real file these triangles stay inside the cord box (|x| 0.04-0.16,
+  // y 0.03-0.76, z above 0.14) and nothing else does.
+  for (let t = 0; t < triCount; t++) {
+    if (isCord[t]) continue;
+    const a = idx.getX(t * 3), b2 = idx.getX(t * 3 + 1), c2 = idx.getX(t * 3 + 2);
+    const cx = (pos.getX(a) + pos.getX(b2) + pos.getX(c2)) / 3;
+    const cy = (pos.getY(a) + pos.getY(b2) + pos.getY(c2)) / 3;
+    const cz = (pos.getZ(a) + pos.getZ(b2) + pos.getZ(c2)) / 3;
+    const ny = (nor.getY(a) + nor.getY(b2) + nor.getY(c2)) / 3;
+    if (ny < -0.5 && cz > 0.14 && cy > 0.03 && cy < 0.76 && Math.abs(cx) > 0.04 && Math.abs(cx) < 0.16) {
+      isCord[t] = 1;
+      side[t] = Math.sign(cx) || 1;
+    }
+  }
+  // Inner wall of the drawstring channel: it faces away from the front, so it
+  // never shows on the print and only feeds the inner shell. Facing is read
+  // from the winding (the cross product), not from the stored normals.
+  const isHidden = new Uint8Array(triCount);
+  for (let t = 0; t < triCount; t++) {
+    if (isCord[t]) continue;
+    const a = idx.getX(t * 3), b2 = idx.getX(t * 3 + 1), c2 = idx.getX(t * 3 + 2);
+    const ax = pos.getX(b2) - pos.getX(a), ay = pos.getY(b2) - pos.getY(a);
+    const bx = pos.getX(c2) - pos.getX(a), by = pos.getY(c2) - pos.getY(a);
+    const crossZ = ax * by - ay * bx;
+    const cx = (pos.getX(a) + pos.getX(b2) + pos.getX(c2)) / 3;
+    const cy = (pos.getY(a) + pos.getY(b2) + pos.getY(c2)) / 3;
+    const cz = (pos.getZ(a) + pos.getZ(b2) + pos.getZ(c2)) / 3;
+    if (crossZ < 0 && cz > 0.02 && cy > -0.80 && Math.abs(cx) > 0.03 && Math.abs(cx) < 0.16) {
+      isHidden[t] = 1;
+    }
+  }
+  return { isCord, side, isHidden };
+}
+
+/**
+ * Classify every triangle by its centroid and build the meshes: front print,
+ * back print, plain white (hood + downward-facing surfaces), drawstrings
+ * (printed, hanging naturally) and a plain-white interior lining.
+ */
+function remapEE(geometry) {
+  geometry.computeBoundingBox();
+  const bb = geometry.boundingBox;
+  const pos = geometry.attributes.position;
+  const nor = geometry.attributes.normal;
+  const uv0 = geometry.attributes.uv;
+  const idx = geometry.index;
+  const triCount = idx ? idx.count / 3 : pos.count / 3;
+  const { isCord, side, isHidden } = findCordTriangles(geometry);
+  let cordCount = 0, hiddenCount = 0;
+  const out = {
+    front: { p: [], n: [], uv: [] },
+    back: { p: [], n: [], uv: [] },
+    white: { p: [], n: [], uv: [] },
+    cord: { p: [], uv: [] },
+    lining: { p: [], n: [] },
+  };
+  const xC = (bb.min.x + bb.max.x) / 2; // garment is symmetric about x ~ 0
+  const vSpan = (EE.ART_Y_HI - EE.ART_Y_LO) / (EE.INK_V_HI - EE.INK_V_LO);
+  const vC = (EE.INK_V_HI + EE.INK_V_LO) / 2;
+  const yC = (EE.ART_Y_HI + EE.ART_Y_LO) / 2;
+  const uC = 0.4459;  // head centre, measured (face pair midpoint)
+  const uSpan = vSpan * (2048 / 2253);
+  // Coarse map of the print sheet: per cell the outermost front z (or the
+  // innermost back z) and the normal of the vertex that sits there, front and
+  // back held apart. The drawstring channel leaves two real slots in the chest
+  // sheet — the sheet simply is not there and the inner shell used to show
+  // through as two pale straps down the print — so the slot walls are laid flat
+  // onto this map before the meshes are built.
+  const CELL = 0.04, GX0 = -0.92, GY0 = -1.02, NX = 47, NY = 52, NC = NX * NY;
+  const gzF = new Float32Array(NC).fill(-Infinity), gzB = new Float32Array(NC).fill(Infinity);
+  const gnF = [new Float32Array(NC), new Float32Array(NC), new Float32Array(NC)];
+  const gnB = [new Float32Array(NC), new Float32Array(NC), new Float32Array(NC)];
+  const cordTails = [];
+  const cellOf = (x, y) => {
+    const ix = Math.round((x - GX0) / CELL), iy = Math.round((y - GY0) / CELL);
+    if (ix < 0 || iy < 0 || ix >= NX || iy >= NY) return -1;
+    return iy * NX + ix;
+  };
+  // Nearest part of the print sheet: the first filled cell around the point
+  // gives both the local height and the local facing.
+  const sheetAt = (x, y, isFront) => {
+    const ix = Math.round((x - GX0) / CELL), iy = Math.round((y - GY0) / CELL);
+    const gz = isFront ? gzF : gzB, gn = isFront ? gnF : gnB;
+    for (let r = 0; r <= 4; r++) {
+      let best = null;
+      for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+        if (r > 0 && Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+        const jx = ix + dx, jy = iy + dy;
+        if (jx < 0 || jy < 0 || jx >= NX || jy >= NY) continue;
+        const k = jy * NX + jx;
+        if (!isFinite(gz[k])) continue;
+        const d = dx * dx + dy * dy;
+        if (!best || d < best.d) best = { d: d, k: k };
+      }
+      if (best) {
+        const len = Math.hypot(gn[0][best.k], gn[1][best.k], gn[2][best.k]) || 1;
+        return { z: gz[best.k], n: [gn[0][best.k] / len, gn[1][best.k] / len, gn[2][best.k] / len] };
+      }
+    }
+    return null;
+  };
+  for (let t = 0; t < triCount; t++) {
+    const ids = [idx.getX(t * 3), idx.getX(t * 3 + 1), idx.getX(t * 3 + 2)];
+    const cx = (pos.getX(ids[0]) + pos.getX(ids[1]) + pos.getX(ids[2])) / 3;
+    const cy = (pos.getY(ids[0]) + pos.getY(ids[1]) + pos.getY(ids[2])) / 3;
+    const cz = (pos.getZ(ids[0]) + pos.getZ(ids[1]) + pos.getZ(ids[2])) / 3;
+    const ny = (nor.getY(ids[0]) + nor.getY(ids[1]) + nor.getY(ids[2])) / 3;
+    // Downward-facing surfaces are decided from the winding, not from the
+    // stored normals: the model's normals are unreliable on part of the shell
+    // and on the drawstring walls, and trusting them swept good triangles into
+    // the white bucket and left parts of the surface facing the wrong way.
+    const ex = pos.getX(ids[1]) - pos.getX(ids[0]);
+    const ey = pos.getY(ids[1]) - pos.getY(ids[0]);
+    const ez = pos.getZ(ids[1]) - pos.getZ(ids[0]);
+    const fx = pos.getX(ids[2]) - pos.getX(ids[0]);
+    const fy = pos.getY(ids[2]) - pos.getY(ids[0]);
+    const fz = pos.getZ(ids[2]) - pos.getZ(ids[0]);
+    const wnx = ey * fz - ez * fy, wny = ez * fx - ex * fz, wnz = ex * fy - ey * fx;
+    const nyGeo = wny / (Math.hypot(wnx, wny, wnz) || 1);
+    if (isCord[t]) {
+      // Drawstring. The strings hang naturally, exactly where the model puts
+      // them, and they carry the print: the UVs come from the same positional
+      // mapping the chest sheet uses, so the artwork runs over the strings
+      // unbroken and stops nowhere. No vertex is moved. Each string also covers
+      // a real slot in the chest sheet down its own length, so the triangles up
+      // to CORD_SLOT_TOP are queued as well and patched flat behind the string,
+      // which keeps the inner shell from showing through the slot. All the tube
+      // layers are caught by findCordTriangles, which is what stops a second
+      // layer staying put.
+      cordCount++;
+      for (const i of ids) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        out.cord.p.push(x, y, z);
+        out.cord.uv.push(
+          THREE.MathUtils.clamp(uC + (x - xC) / uSpan, EE.CLAMP_U_LO, EE.CLAMP_U_HI),
+          THREE.MathUtils.clamp(vC + (y - yC) / vSpan, EE.CLAMP_V_LO, EE.CLAMP_V_HI)
+        );
+      }
+      if (cy < EE.CORD_SLOT_TOP) cordTails.push(t);
+      continue;
+    }
+    if (isHidden[t]) {
+      // Back-facing wall of the drawstring channel in the chest. It faces away
+      // from the camera and the print sheet covers it, so it is never seen
+      // from outside: it only feeds the inner shell.
+      hiddenCount++;
+      for (const i of ids) {
+        out.lining.p.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+        out.lining.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+      }
+      continue;
+    }
+    const isWhite = cy > EE.HOOD_Y || nyGeo < -0.5;
+    const dst = isWhite ? out.white : (cz >= 0 ? out.front : out.back);
+    const isFront = dst === out.front;
+    for (const i of ids) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      dst.p.push(x, y, z);
+      dst.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+      if (!isWhite) {
+        out.lining.p.push(x, y, z);
+        out.lining.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+        // Record the print sheet itself (never the drawstrings) for the map.
+        const k = cellOf(x, y);
+        if (k >= 0) {
+          if (isFront) {
+            if (z > gzF[k]) {
+              gzF[k] = z;
+              gnF[0][k] = nor.getX(i); gnF[1][k] = nor.getY(i); gnF[2][k] = nor.getZ(i);
+            }
+          } else if (z < gzB[k]) {
+            gzB[k] = z;
+            gnB[0][k] = nor.getX(i); gnB[1][k] = nor.getY(i); gnB[2][k] = nor.getZ(i);
+          }
+        }
+      }
+      if (isWhite) {
+        dst.uv.push(uv0.getX(i), uv0.getY(i));
+      } else {
+        // u: front reads left-to-right as seen from the front; the back half
+        // is mirrored about the head centre (2*uC - uFront) so it reads
+        // correctly from behind with no shift on either side.
+        const uFront = uC + (x - xC) / uSpan;
+        const uRaw = isFront ? uFront : 2 * uC - uFront;
+        const u = THREE.MathUtils.clamp(uRaw, EE.CLAMP_U_LO, EE.CLAMP_U_HI);
+        const v = THREE.MathUtils.clamp(vC + (y - yC) / vSpan, EE.CLAMP_V_LO, EE.CLAMP_V_HI);
+        dst.uv.push(u, v);
+      }
+    }
+  }
+  // Lay the slot walls flat on the print sheet. The slot in the chest sheet is
+  // exactly the drawstring's own footprint, so the wall triangles that used to
+  // hang there become the missing piece of the print instead of a hole. Each
+  // vertex takes the height and the facing of the nearest sheet, and the print
+  // mapping is positional, so the artwork closes over the slot flush, evenly lit
+  // and unbroken.
+  let slotTris = 0;
+  for (const t of cordTails) {
+    const ids3 = [idx.getX(t * 3), idx.getX(t * 3 + 1), idx.getX(t * 3 + 2)];
+    const ax = pos.getX(ids3[1]) - pos.getX(ids3[0]), ay = pos.getY(ids3[1]) - pos.getY(ids3[0]);
+    const bx = pos.getX(ids3[2]) - pos.getX(ids3[0]), by = pos.getY(ids3[2]) - pos.getY(ids3[0]);
+    const frontFacing = ax * by - ay * bx >= 0;
+    const pts = [];
+    let ok = true;
+    for (const i of ids3) {
+      const x = pos.getX(i), y = pos.getY(i);
+      const sh = sheetAt(x, y, true);
+      if (!sh) { ok = false; break; }
+      pts.push([x, y, sh.z + 0.0015, sh.n]);
+    }
+    // Nothing to lie on: the string itself still hangs over that part of the
+    // sheet, so there is no hole to patch and nothing else to do.
+    if (!ok) continue;
+    for (const q of (frontFacing ? [0, 1, 2] : [0, 2, 1])) {
+      const p = pts[q];
+      out.front.p.push(p[0], p[1], p[2]);
+      out.front.n.push(p[3][0], p[3][1], p[3][2]);
+      const uF = uC + (p[0] - xC) / uSpan;
+      out.front.uv.push(
+        THREE.MathUtils.clamp(uF, EE.CLAMP_U_LO, EE.CLAMP_U_HI),
+        THREE.MathUtils.clamp(vC + (p[1] - yC) / vSpan, EE.CLAMP_V_LO, EE.CLAMP_V_HI)
+      );
+    }
+    slotTris++;
+  }
+
+  const meshes = [];
+  for (const [key, mat] of [['front', printMatFront], ['back', printMatBack], ['white', whiteMat], ['cord', printMatFront], ['lining', liningMat]]) {
+    const d = out[key];
+    if (!d.p.length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3));
+    if (key === 'cord') {
+      g.computeVertexNormals(); // separate tube triangles: rebuild normals
+    } else {
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3));
+    }
+    if (d.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(d.uv, 2));
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = key !== 'lining';
+    meshes.push(m);
+  }
+  const cordBox = out.cord.p.length ? (() => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < out.cord.p.length; i += 3) {
+      const x = out.cord.p[i], y = out.cord.p[i + 1], z = out.cord.p[i + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    return [+x0.toFixed(3), +x1.toFixed(3), +y0.toFixed(3), +y1.toFixed(3), +z0.toFixed(3), +z1.toFixed(3)];
+  })() : null;
+  window.__REMAP__ = {
+    cordTriangles: cordCount, hiddenTriangles: hiddenCount, slotTriangles: slotTris, vSpan: vSpan, uSpan: uSpan, uC: uC, xC: xC, cordBox: cordBox,
+    buckets: { front: out.front.p.length / 9, back: out.back.p.length / 9, white: out.white.p.length / 9, cord: out.cord.p.length / 9, lining: out.lining.p.length / 9 },
+  };
+  return meshes;
+}
+
+let hoodie = null;
+new GLTFLoader().load('white-hoodie.glb', (gltf) => {
+  hoodie = new THREE.Group();
+  gltf.scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    for (const m of remapEE(obj.geometry)) hoodie.add(m);
+  });
+  hoodie.scale.setScalar(EE.SCALE);
+  hoodie.position.y = EE.LIFT;
+  scene.add(hoodie);
+  window.__HOODIE__ = hoodie;
+  statusEl.textContent = '';
+  if (belowMode) {
+    setSpin(false);
+    const r = camera.position.distanceTo(controls.target);
+    const theta = controls.maxPolarAngle;
+    camera.position.set(
+      controls.target.x + r * Math.sin(theta) * Math.sin(0),
+      controls.target.y + r * Math.cos(theta),
+      controls.target.z + r * Math.sin(theta) * Math.cos(0)
+    );
+    controls.update();
+  }
+  if (snapMode) setTimeout(() => { window.__SNAP_READY__ = true; }, 1200);
+  setTimeout(() => { window.__VIEWER_READY__ = true; }, 1200);
+}, undefined, (err) => {
+  statusEl.textContent = 'Could not load the hoodie model. Check the connection and reload.';
+  console.error(err);
+});
+
+// Buttons: spin toggle, front/back snap, reset.
+const spinBtn = document.getElementById('btn-spin');
+let spinStartCount = 0, spinEndCount = 0;
+let spinWanted = !snapMode;
+let resumeTimer = null;
+function setSpin(on) {
+  spinWanted = on;
+  controls.autoRotate = on;
+  if (!on) { clearTimeout(resumeTimer); resumeTimer = null; }
+  spinBtn.classList.toggle('on', on);
+  spinBtn.textContent = on ? '⟳ Spinning' : '⟳ Spin';
+}
+spinBtn.addEventListener('click', () => setSpin(!spinWanted));
+controls.addEventListener('start', () => { spinStartCount++; controls.autoRotate = false; });
+controls.addEventListener('end', () => {
+  spinEndCount++;
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(() => { if (spinWanted) controls.autoRotate = true; }, 2500);
+});
+// Front/Back snap the CAMERA (not the model) after flushing the damping
+// momentum, so a snapped view holds.
+function flushMomentum() {
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+}
+function snapCamera(azimuth) {
+  setSpin(false);
+  flushMomentum();
+  const off = new THREE.Vector3().subVectors(camera.position, controls.target);
+  const r = Math.max(off.length(), 0.5);
+  const horiz = Math.sqrt(Math.max(r * r - off.y * off.y, 0.01));
+  camera.position.set(
+    controls.target.x + horiz * Math.sin(azimuth),
+    controls.target.y + off.y,
+    controls.target.z + horiz * Math.cos(azimuth)
+  );
+  controls.update();
+}
+document.getElementById('btn-front').addEventListener('click', () => snapCamera(0));
+document.getElementById('btn-back').addEventListener('click', () => snapCamera(Math.PI));
+document.getElementById('btn-reset').addEventListener('click', () => {
+  setSpin(true);
+  flushMomentum();
+  camera.position.set(0, 0.62, 1.75);
+  controls.target.set(0, 0.52, 0);
+  controls.update();
+});
+
+if (belowMode) {
+  for (const id of ['panel', 'status', 'credit']) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  }
+}
+if (snapMode) {
+  for (const id of ['panel', 'status', 'credit']) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  }
+  document.body.style.background = '#fff';
+  document.documentElement.style.background = '#fff';
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Time-based spin: r160 rotates a fixed angle per update() with no
+// argument, so the wall-clock turn is proportional to the frame rate.
+// Passing the real elapsed seconds makes the turn wall-clock-correct at any
+// frame rate. dt is capped at 1 s so a return from a backgrounded tab
+// cannot jump the camera.
+const clock = new THREE.Clock();
+const startTime = performance.now();
+let frameCount = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  frameCount++;
+  const rawDt = clock.getDelta();
+  const dt = Math.min(rawDt, 1.0);
+  if (controls.autoRotate) {
+    // One turn per SPIN_SECONDS, advanced from the wall clock. The turn is
+    // driven here rather than by controls.autoRotate because a built-in step
+    // is partly lost whenever a frame runs long (software rendering, a heavy
+    // viewport), which stretched the orbit; this way the elapsed time decides
+    // the angle, so the full turn takes the same time at any frame rate.
+    const step = (2 * Math.PI / SPIN_SECONDS) * Math.min(rawDt, 2.0);
+    const c = Math.cos(step), s = Math.sin(step);
+    const ox = camera.position.x - controls.target.x, oz = camera.position.z - controls.target.z;
+    camera.position.x = controls.target.x + ox * c - oz * s;
+    camera.position.z = controls.target.z + ox * s + oz * c;
+  }
+  controls.update(dt);
+  renderer.render(scene, camera);
+  const elapsed = (performance.now() - startTime) / 1000;
+  window.__VIEWER_DEBUG__ = {
+    azimuth: controls.getAzimuthalAngle(),
+    polar: controls.getPolarAngle(),
+    fps: elapsed > 0.5 ? frameCount / elapsed : 60,
+    autoRotateSpeed: controls.autoRotateSpeed,
+    autoRotate: controls.autoRotate,
+    spinWanted: spinWanted,
+    spinStartCount: spinStartCount,
+    spinEndCount: spinEndCount,
+    frameCount: frameCount,
+  };
+}
+animate();
+</script>
+</body>
+</html>
