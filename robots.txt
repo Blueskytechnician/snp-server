@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://blueskytechnician.github.io/snp-server/sitemap.xml
