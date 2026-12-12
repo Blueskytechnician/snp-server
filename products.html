@@ -5,7 +5,7 @@
     <base href="/snp-server/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-hashes' 'sha256-DxoaovPCfTu1t1XVypnCceRZDXezUywQkh1pTUg6sqQ=' 'sha256-IcyMfotoZ7/3imb2b7x7DCvL/v4xKlLZXUNhAfPml4I=' 'sha256-g0DGwhmYw8eEWNuB8k3WNkomWrsTvrhMPjEo6SKa0r8=' 'sha256-YfLnr6O7QYdbnafcEiEy416L/Ri4kXwWko70xCLrHz0=' 'sha256-RAdiuxTmnT0881aaJxADUkwlOReSRzLhpCMfSpyMh/k=' 'sha256-RQ79pzVIj1gs/n6Z69q/h0gA7MlVmByvpueRd0bDJBQ=' 'sha256-cHXFjXZokkaWmZRi0yo/hFe+3i9iYiSSwpH+sOOGSvg=' 'sha256-UJkGJz91AAy0sspfHZaXS5FdANpiczuB+xQdp8Ihgbw=' 'sha256-CJq1i58ruwxPb5p5Buk0U+g+uKA6cHVn0fD1nlngopE=' 'sha256-Y3m8S4xbOv8BzK0/DXcVPgMv30jhSyALIeWwGaaatkQ=' 'sha256-1e0maF2BS9Ieqsp8LpTUUn0a0hpw+12AcDwqeuzDCrM=' 'sha256-LXvguT4ytp5EBVmdohir7bzH14Z7YfCo+gI2wNCdtzw=' https://cdn.snipcart.com https://app.snipcart.com https://js.stripe.com https://m.stripe.network; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.snipcart.com; img-src 'self' data: https://cdn.snipcart.com https://q.stripe.com https://files.cdn.printful.com https://raw.githubusercontent.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.snipcart.com; connect-src 'self' https://app.snipcart.com https://cdn.snipcart.com https://api.stripe.com https://m.stripe.network https://q.stripe.com; frame-src https://app.snipcart.com https://js.stripe.com https://hooks.stripe.com https://m.stripe.network; worker-src 'self' blob:; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self' https://app.snipcart.com" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-hashes' 'sha256-XTo8Iw8fgoOH+bSUSQ4Y/9hZjhdHVNRzN8/lGn64erE=' 'sha256-Pec9IPXQjTs4hCQBwv88RmzmRam2Mx7YMaHucCm/RBQ=' 'sha256-DxoaovPCfTu1t1XVypnCceRZDXezUywQkh1pTUg6sqQ=' 'sha256-IcyMfotoZ7/3imb2b7x7DCvL/v4xKlLZXUNhAfPml4I=' 'sha256-g0DGwhmYw8eEWNuB8k3WNkomWrsTvrhMPjEo6SKa0r8=' 'sha256-YfLnr6O7QYdbnafcEiEy416L/Ri4kXwWko70xCLrHz0=' 'sha256-RAdiuxTmnT0881aaJxADUkwlOReSRzLhpCMfSpyMh/k=' 'sha256-RQ79pzVIj1gs/n6Z69q/h0gA7MlVmByvpueRd0bDJBQ=' 'sha256-cHXFjXZokkaWmZRi0yo/hFe+3i9iYiSSwpH+sOOGSvg=' 'sha256-UJkGJz91AAy0sspfHZaXS5FdANpiczuB+xQdp8Ihgbw=' 'sha256-CJq1i58ruwxPb5p5Buk0U+g+uKA6cHVn0fD1nlngopE=' 'sha256-Y3m8S4xbOv8BzK0/DXcVPgMv30jhSyALIeWwGaaatkQ=' 'sha256-1e0maF2BS9Ieqsp8LpTUUn0a0hpw+12AcDwqeuzDCrM=' 'sha256-LXvguT4ytp5EBVmdohir7bzH14Z7YfCo+gI2wNCdtzw=' https://cdn.snipcart.com https://app.snipcart.com https://js.stripe.com https://m.stripe.network; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.snipcart.com; img-src 'self' data: https://cdn.snipcart.com https://q.stripe.com https://files.cdn.printful.com https://raw.githubusercontent.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.snipcart.com; connect-src 'self' https://app.snipcart.com https://cdn.snipcart.com https://api.stripe.com https://m.stripe.network https://q.stripe.com; frame-src https://app.snipcart.com https://js.stripe.com https://hooks.stripe.com https://m.stripe.network; worker-src 'self' blob:; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self' https://app.snipcart.com" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Shop Sketch N Print — Dark Wolf Hoodie, All-Over Print Apparel, Mugs, Pillows &amp; Photo Prints</title>
     <meta name="description" content="Hand-drawn dark art by Dogmeat: Moon Call dark wolf hoodie and tee, Shadow Sentinel, Eternal Embrace, Crimson Fangs. All-over print apparel, wolf mugs, tote bags and pillows. Soul to mind to hand.">
@@ -1095,17 +1095,47 @@
         .hidden { display: none !important; }
         .fade-up { opacity: 0; transform: translateY(20px); }
 
-        @media (max-width: 720px) {
-            .header { padding: 0 1rem; height: 62px; }
-            .logo { font-size: 1.45rem; letter-spacing: 3px; white-space: nowrap; flex-shrink: 0; }
+        .nav-toggle {
+            display: none;
+            cursor: pointer;
+            background: rgba(10,30,94,0.55);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 900px) {
+            .header { padding: 0 1rem; height: 62px; gap: 0.6rem; }
+            .logo { font-size: 1.45rem; letter-spacing: 3px; white-space: nowrap; flex-shrink: 1; min-width: 0; }
             .logo .logo-icon { width: auto; min-width: 28px; padding: 0 5px; height: 28px; font-size: 0.75rem; }
-            .nav-links { gap: 0.9rem; }
-            .nav-links a { font-size: 0.7rem; }
-            .cart-btn { padding: 6px 10px; flex-shrink: 0; }
+            .nav-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-left: auto; }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                margin: 0;
+                padding: 0.5rem 1rem 1rem;
+                background: linear-gradient(180deg, var(--royal-deep) 0%, #0d0d14 100%);
+                border-bottom: 2px solid var(--gold);
+                box-shadow: 0 18px 30px rgba(0,0,0,0.45);
+            }
+            .nav-links.open { display: flex; }
+            .nav-links a { display: block; padding: 0.85rem 0.5rem; font-size: 0.85rem; }
+            .cart-btn { padding: 6px 10px; flex-shrink: 0; min-height: 44px; }
         }
 
         @media (max-width: 480px) {
-            .nav-links { display: none; }
+            .logo { font-size: 1.15rem; letter-spacing: 2px; }
+            .logo .logo-icon { display: none; }
         }
 
         @media (max-width: 600px) {
@@ -1234,7 +1264,7 @@
             SKETCH N PRINT
         </a>
         <nav>
-            <ul class="nav-links">
+            <ul class="nav-links" id="navLinks">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="#dark" onclick="scrollToSection('dark'); return false;">Dark</a></li>
                 <li><a href="#light" onclick="scrollToSection('light'); return false;">Light</a></li>
@@ -1244,10 +1274,12 @@
                 <li><a href="#submit" onclick="scrollToSection('submit'); return false;">Submit Art</a></li>
             </ul>
         </nav>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks" onclick="toggleNav(); return false;">&#9776;</button>
         <button class="cart-btn" type="button" onclick="openCart()">
             🛒 <span class="cart-count snipcart-items-count">0</span>
         </button>
     </header>
+    <script>function toggleNav(){var n=document.getElementById('navLinks');var b=document.querySelector('.nav-toggle');var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');}document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('navLinks').classList.remove('open');document.querySelector('.nav-toggle').setAttribute('aria-expanded','false');});});</script>
 
     <!-- Main Store Content -->
     <div id="storeContent">
