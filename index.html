@@ -1,4 +1,4 @@
-<!-- SNP v5.2.2 (Gate) — v5.2 plus the SEO tags v4 carried (og:image, Twitter Card, canonical, Search Console verification), so the live site loses nothing. From v5.2 (Gate) — from v5.1: Lone Wolf + Moon Call HELD OUT (no Printful products yet — both blocked on source quality, see NOTE-v5-2-nowolves.md). The Hold mockup URLs filled from Printful API. Four designs, all with live Printful products + real previews. Structure unchanged from v5.1. -->
+<!-- SNP v5.2.2 (Gate) — v5.2 plus the SEO tags v4 carried (og:image, Twitter Card, canonical, Search Console verification), so the live site loses nothing. From v5.2 (Gate) — from v5.1: Lone Wolf + Moon Call HELD OUT (no Printful products yet — both blocked on source quality, see NOTE-v5-2-nowolves.md). Four designs, all with live Printful products + real previews. Structure unchanged from v5.1. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -848,7 +848,7 @@
 
         .legal-page.active { display: block; }
 
-        .legal-page h1 {
+        .legal-page h2.legal-title {
             font-family: 'Bebas Neue', sans-serif;
             font-size: 2.4rem;
             letter-spacing: 4px;
@@ -856,7 +856,7 @@
             margin-bottom: 1.5rem;
         }
 
-        .light-mode .legal-page h1 { color: var(--light-text); }
+        .light-mode .legal-page h2.legal-title { color: var(--light-text); }
 
         .legal-page h2 {
             font-size: 1.1rem;
@@ -1304,7 +1304,7 @@
 
     <!-- Legal Pages -->
     <div id="page-privacy" class="legal-page">
-        <h1>PRIVACY POLICY</h1>
+        <h2 class="legal-title">PRIVACY POLICY</h2>
         <p>Last updated: November 2026</p>
         <h2>Information We Collect</h2>
         <p>When you place an order, we collect your name, email, shipping address, and payment information. Payment is processed securely through Stripe; we never store your full card number.</p>
@@ -1316,7 +1316,7 @@
         <p>sketchnprintart@gmail.com</p>
     </div>
     <div id="page-terms" class="legal-page">
-        <h1>TERMS OF SERVICE</h1>
+        <h2 class="legal-title">TERMS OF SERVICE</h2>
         <p>Last updated: November 2026</p>
         <h2>Orders &amp; Fulfillment</h2>
         <p>All items are print-on-demand, fulfilled by Printful. Production typically takes 2–7 business days before shipping.</p>
@@ -1328,7 +1328,7 @@
         <p>sketchnprintart@gmail.com</p>
     </div>
     <div id="page-refunds" class="legal-page">
-        <h1>REFUND POLICY</h1>
+        <h2 class="legal-title">REFUND POLICY</h2>
         <p>Last updated: November 2026</p>
         <h2>Defective Items</h2>
         <p>If your item arrives damaged, has printing defects, or is the wrong product, contact us within 14 days. We'll send a replacement at no cost.</p>
@@ -1348,12 +1348,11 @@
         <p style="margin-top:1rem;">
             <a href="https://www.instagram.com/housewolvesallowed/" target="_blank" rel="noopener noreferrer" style="color:var(--muted); font-size:0.75rem;">Instagram</a> &middot;
             <a href="https://www.pinterest.com/blueskytechnician/" target="_blank" rel="noopener noreferrer" style="color:var(--muted); font-size:0.75rem;">Pinterest</a> &middot;
-            <a href="https://www.facebook.com/search/top?q=Sketch%20N%20Print" target="_blank" rel="noopener noreferrer" style="color:var(--muted); font-size:0.75rem;">Facebook</a>
         </p>
         <p style="margin-top:1rem;">
-            <a href="#" onclick="showLegal('privacy'); return false;" style="color:var(--muted); font-size:0.7rem;">Privacy</a> &middot;
-            <a href="#" onclick="showLegal('terms'); return false;" style="color:var(--muted); font-size:0.7rem;">Terms</a> &middot;
-            <a href="#" onclick="showLegal('refunds'); return false;" style="color:var(--muted); font-size:0.7rem;">Refunds</a>
+            <a href="#page-privacy" onclick="showLegal('privacy'); return false;" style="color:var(--muted); font-size:0.7rem;">Privacy</a> &middot;
+            <a href="#page-terms" onclick="showLegal('terms'); return false;" style="color:var(--muted); font-size:0.7rem;">Terms</a> &middot;
+            <a href="#page-refunds" onclick="showLegal('refunds'); return false;" style="color:var(--muted); font-size:0.7rem;">Refunds</a>
         </p>
     </footer>
 
