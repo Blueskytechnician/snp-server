@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'">
+<title>3D Preview | Sketch N Print</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#12121c;color:#f2ead8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#panel{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.72) 40%);pointer-events:none}
+#panel h1{margin:0 0 4px;font-size:20px;letter-spacing:.3px}
+#panel p{margin:0 0 10px;font-size:13px;color:#cfc7ae}
+#status{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:13px;color:#cfc7ae;pointer-events:none}
+.row{display:flex;gap:8px;pointer-events:auto}
+button,a.btn{appearance:none;border:1.5px solid #c9a227;background:rgba(201,162,39,.15);color:#f2ead8;font:700 14px/1 system-ui,sans-serif;padding:11px 18px;border-radius:999px;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{background:rgba(201,162,39,.35)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="status">Loading 3D preview…</div>
+<div id="panel">
+<h1 id="title">3D Preview</h1>
+<p>3D preview — drag to spin it around. Preview only; final printed product may vary slightly. Art by Dogmeat.</p>
+<div class="row"><button id="spin" type="button">Auto-spin on/off</button><a class="btn" href="products.html">Back to products</a></div>
+</div>
+<script src="viewer3d.js"></script>
+</body>
+</html>
